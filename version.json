@@ -1,6 +1,6 @@
 {
-  "version": "1.0",
-  "versionCode": 1,
-  "apkUrl": "https://toniiportuga-commits.github.io/bancada/bancada.apk",
-  "notes": "Primeira versão do app Android da Bancada, com atualização dentro do app: quando sair versão nova, ele avisa ao abrir e baixa por aqui."
+ "version": "1.1",
+ "versionCode": 2,
+ "apkUrl": "https://toniiportuga-commits.github.io/bancada/v1.1-bancada.apk",
+ "notes": "Notificação de atualização em todos os apps: o Bancada verifica ao abrir e a cada 5 minutos com o app aberto, avisa com notificação e banner com botão Baixar/Atualizar."
 }
