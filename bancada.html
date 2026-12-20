@@ -1,0 +1,2397 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Bancada — gestão para barbearias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0c; --panel:#101013; --surface:#16161a; --surface2:#1d1d22;
+  --hair:#28282f; --hair2:#35353f;
+  --gold:#c9a227; --gold2:#e6c65a; --gold-dim:#8a711c;
+  --txt:#f2efe6; --muted:#a8a49a; --dim:#6f6c64;
+  --ok:#4caf7d; --warn:#e0a63c; --bad:#e05c4c; --info:#5b9bd5;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.45;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;letter-spacing:.02em;margin:0}
+h1{font-size:30px} h2{font-size:22px} h3{font-size:17px}
+a{color:var(--gold2);text-decoration:none}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--txt)}
+img{max-width:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 110px}
+@media(min-width:900px){.wrap{padding:26px 28px 60px}.wrap.app-wrap{margin-left:230px;max-width:1180px}}
+.muted{color:var(--muted)} .dim{color:var(--dim)} .small{font-size:12.5px}
+.gold{color:var(--gold2)}
+.card{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r);padding:16px}
+.card+.card{margin-top:12px}
+.row{display:flex;align-items:center;gap:10px}
+.row.wrap-flex{flex-wrap:wrap}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grid{display:grid;gap:12px}
+.grid2{grid-template-columns:1fr 1fr}
+.grid3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:640px){.grid3{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.grid-desk2{grid-template-columns:1fr 1fr}.grid-desk4{grid-template-columns:repeat(4,1fr)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 16px;border-radius:11px;
+  border:1px solid var(--hair2);background:var(--surface2);color:var(--txt);font-weight:600;font-size:14px}
+.btn:active{transform:translateY(1px)}
+.btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold-dim);color:#1a1405}
+.btn-ghost{background:transparent}
+.btn-danger{background:transparent;border-color:#5a2d28;color:#f0937f}
+.btn-ok{background:transparent;border-color:#274d38;color:#7fd6a8}
+.btn-sm{min-height:38px;padding:6px 12px;font-size:13px;border-radius:9px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;border:1px solid var(--hair2);
+  font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.chip.gold{border-color:var(--gold-dim);color:var(--gold2)}
+.chip.ok{border-color:#274d38;color:#7fd6a8}
+.chip.warn{border-color:#5a451c;color:var(--warn)}
+.chip.bad{border-color:#5a2d28;color:#f0937f}
+.chip.info{border-color:#2c4356;color:#93c2e8}
+.label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.input{width:100%;min-height:44px;padding:10px 12px;border-radius:11px;border:1px solid var(--hair2);background:var(--panel);outline:none}
+.input:focus{border-color:var(--gold)}
+textarea.input{min-height:74px;resize:vertical}
+select.input{appearance:none}
+.field{margin-bottom:12px}
+.stat{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r);padding:14px}
+.stat .v{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.stat .k{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(10,10,12,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--hair)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+@media(min-width:900px){.topbar-in.app-top{margin-left:230px;max-width:1180px;padding-left:28px}}
+.brand{font-family:Marcellus,serif;font-size:22px;color:var(--gold2);letter-spacing:.06em}
+.brand small{display:block;font-family:Archivo,sans-serif;font-size:11px;color:var(--muted);letter-spacing:.04em}
+.side{display:none}
+@media(min-width:900px){
+  .side{display:block;position:fixed;left:0;top:0;bottom:0;width:230px;background:var(--panel);border-right:1px solid var(--hair);padding:22px 14px;overflow:auto;z-index:40}
+  .side .brand{padding:0 8px 16px}
+}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:10px;border:0;background:transparent;color:var(--muted);font-weight:600;font-size:14.5px;min-height:44px}
+.navitem:hover{background:var(--surface);color:var(--txt)}
+.navitem.on{background:var(--surface2);color:var(--gold2);box-shadow:inset 2px 0 0 var(--gold)}
+.navitem svg{flex:none}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(13,13,16,.97);border-top:1px solid var(--hair);
+  display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+@media(min-width:900px){.bottomnav{display:none}}
+.bottomnav button{background:none;border:0;color:var(--dim);font-size:11px;font-weight:700;padding:8px 2px 10px;min-height:56px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.bottomnav button.on{color:var(--gold2)}
+.listitem{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--hair)}
+.listitem:last-child{border-bottom:0}
+.avatar{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--surface2);
+  border:1px solid var(--gold-dim);color:var(--gold2);font-weight:800;font-size:15px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.pick{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--hair);
+  border-radius:var(--r);padding:14px;color:var(--txt);min-height:56px}
+.pick.on{border-color:var(--gold);background:#1c1a12}
+.pick .box{width:24px;height:24px;flex:none;border-radius:7px;border:1.5px solid var(--hair2);display:grid;place-items:center;color:#1a1405;font-weight:900}
+.pick.on .box{background:var(--gold);border-color:var(--gold)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.slot{min-height:44px;border-radius:10px;border:1px solid var(--hair2);background:var(--panel);color:var(--txt);font-weight:700}
+.slot.on{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.slot[disabled]{opacity:.32;text-decoration:line-through}
+.bar-row{display:grid;grid-template-columns:110px 1fr 84px;gap:10px;align-items:center;padding:6px 0;font-size:13.5px}
+.bar-track{height:12px;background:var(--panel);border:1px solid var(--hair);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold2));border-radius:99px;min-width:2px}
+.cols{display:flex;align-items:flex-end;gap:5px;height:130px;padding-top:8px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.col .fill{width:100%;max-width:34px;background:linear-gradient(180deg,var(--gold2),var(--gold-dim));border-radius:5px 5px 0 0;min-height:2px}
+.col .lab{font-size:10px;color:var(--dim);white-space:nowrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:90;background:#221f14;border:1px solid var(--gold-dim);color:var(--txt);padding:12px 18px;border-radius:12px;
+  font-weight:600;font-size:14px;max-width:min(92vw,480px);text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.55)}
+.toast.err{background:#2a1713;border-color:#6e352c}
+.alert{border:1px solid #5a451c;background:#1e1a0e;border-radius:var(--r);padding:13px 15px;font-size:14px}
+.alert.info{border-color:#2c4356;background:#10161d}
+.alert.err{border-color:#6e352c;background:#221210}
+.empty{text-align:center;padding:34px 16px;color:var(--muted)}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--hair2);border-top-color:var(--gold);animation:sp .8s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+.hero{padding:34px 0 10px;text-align:center}
+.hero .brand{font-size:44px}
+.divider{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin:18px 0}
+.divider:before,.divider:after{content:"";height:1px;background:var(--hair);flex:1}
+.stamps{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.stamp{width:34px;height:34px;border-radius:50%;border:1.5px dashed var(--hair2);display:grid;place-items:center;color:var(--dim);font-size:15px}
+.stamp.on{border-style:solid;border-color:var(--gold);background:var(--gold);color:#1a1405;font-weight:900}
+.qty{display:inline-flex;align-items:center;gap:4px}
+.qty button{width:38px;height:38px;border-radius:9px;border:1px solid var(--hair2);background:var(--panel);color:var(--txt);font-size:17px;font-weight:700}
+.qty b{min-width:26px;text-align:center}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:40px;padding:8px 15px;border-radius:999px;border:1px solid var(--hair2);background:var(--panel);color:var(--muted);font-weight:700;font-size:13.5px}
+.tab.on{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.timeline{position:relative;padding-left:58px}
+.timeline:before{content:"";position:absolute;left:47px;top:6px;bottom:6px;width:1px;background:var(--hair2)}
+.tl-item{position:relative;padding:10px 0}
+.tl-time{position:absolute;left:-58px;top:14px;width:40px;text-align:right;font-weight:800;font-size:13.5px;color:var(--gold2)}
+.tl-dot{position:absolute;left:-15px;top:18px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px var(--bg)}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:900px){.menu-grid{grid-template-columns:repeat(4,1fr)}}
+.menu-tile{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r);padding:18px 14px;text-align:left;color:var(--txt);min-height:96px}
+.menu-tile svg{color:var(--gold2)}
+.menu-tile b{display:block;margin-top:9px;font-size:15px}
+.menu-tile span{font-size:12.5px;color:var(--muted)}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:8px 6px;border-bottom:1px solid var(--hair2)}
+.tbl td{padding:9px 6px;border-bottom:1px solid var(--hair);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.footer-note{text-align:center;color:var(--dim);font-size:12px;padding:26px 0 6px}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.switchrow:last-child{border-bottom:0}
+input[type=checkbox].sw{width:46px;height:28px;appearance:none;background:var(--surface2);border:1px solid var(--hair2);border-radius:99px;position:relative;cursor:pointer;flex:none;margin:0}
+input[type=checkbox].sw:checked{background:var(--gold)}
+input[type=checkbox].sw:before{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--txt);transition:left .15s}
+input[type=checkbox].sw:checked:before{left:20px;background:#1a1405}
+details.card summary{cursor:pointer;font-weight:700;min-height:32px}
+.update-overlay{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:18px}
+.update-box{background:var(--surface);border:1px solid var(--gold-dim);border-radius:18px;padding:24px;max-width:430px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.update-box h3{margin:0 0 8px;font-size:20px}
+.update-box p{line-height:1.55}
+.badge-dot{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--gold);color:#1a1405;font-size:11px;font-weight:900;vertical-align:2px;margin-left:6px}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><div class="empty"><div class="spin"></div><p>Carregando a Bancada…</p></div></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* Bancada v1.0 — reconstrução fora do Lovable, mesmo banco Supabase.
+   Totais são sempre recalculados a partir de services/products antes de gravar;
+   status inicial de pedido/agendamento é pending/scheduled, nunca "pago" vindo da tela. */
+var SB_URL = "https://shywkxopwmwuhjlotgdp.supabase.co";
+var SB_KEY = "sb_publishable_XL7WXlYbGeymbKL59tVs8Q_MQXcj9rB";
+var VERSION = "1.0";
+var VERSION_CODE = 1;
+var UPDATE_CHECK_URL = "https://toniiportuga-commits.github.io/bancada/version.json";
+var TIMEOUT_MS = 15000;
+
+/*PURE-START*/
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmt(cents){return ((cents||0)/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
+function parseMoney(s){
+  if(typeof s==="number") return Math.round(s*100);
+  var t=String(s||"").replace(/[^\d,.-]/g,"").trim();
+  if(!t) return 0;
+  if(t.indexOf(",")>=0){ t=t.replace(/\./g,"").replace(",","."); }
+  var n=parseFloat(t); return isNaN(n)?0:Math.round(n*100);
+}
+function moneyInput(cents){return ((cents||0)/100).toFixed(2).replace(".",",");}
+function slugify(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)+/g,"").slice(0,48);}
+function onlyDigits(s){return String(s||"").replace(/\D/g,"");}
+function waNumber(phone){
+  var d=onlyDigits(phone); if(!d) return null;
+  if(d.indexOf("55")===0 && d.length>=12) return d;
+  if(d.length===10||d.length===11) return "55"+d;
+  return d.length>=10?d:null;
+}
+function waLink(phone,text){var n=waNumber(phone);return n?"https://wa.me/"+n+"?text="+encodeURIComponent(text||""):null;}
+function overlaps(aS,aE,bS,bE){return aS<bE && aE>bS;}
+function pad2(n){return String(n).padStart(2,"0");}
+function dateStr(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
+function todayStr(){return dateStr(new Date());}
+function addDaysStr(ds,n){var d=new Date(ds+"T12:00:00");d.setDate(d.getDate()+n);return dateStr(d);}
+function fmtDate(ds){
+  if(!ds) return "";
+  var d=ds.length<=10?new Date(ds+"T12:00:00"):new Date(ds);
+  return d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short"});
+}
+function fmtDateFull(ds){
+  if(!ds) return "";
+  var d=ds.length<=10?new Date(ds+"T12:00:00"):new Date(ds);
+  return d.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+}
+function fmtTime(iso){return new Date(iso).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});}
+function initials(name){
+  var p=String(name||"?").trim().split(/\s+/);
+  return ((p[0]||"?")[0]+(p.length>1?p[p.length-1][0]:"")).toUpperCase();
+}
+var STATUS_LABEL={scheduled:"Agendado",confirmed:"Confirmado",in_progress:"Em atendimento",completed:"Finalizado",cancelled:"Cancelado",pending:"Pendente",paid:"Pago",no_show:"Não compareceu"};
+var PAY_LABEL={pix:"Pix",card:"Cartão",cash:"Dinheiro"};
+var ROLE_LABEL={admin:"Administrador",staff:"Equipe",client:"Cliente"};
+function statusChip(st){
+  var cls=st==="completed"||st==="paid"?"ok":st==="cancelled"||st==="no_show"?"bad":st==="in_progress"?"info":st==="pending"?"warn":"gold";
+  return '<span class="chip '+cls+'">'+esc(STATUS_LABEL[st]||st||"—")+"</span>";
+}
+function isRevenueSale(s){return s && s.status!=="pending" && s.status!=="cancelled" && s.status!=="refunded";}
+function defaultHours(){
+  var days={};
+  for(var i=0;i<7;i++){ days[i]={open:i!==0,from:"09:00",to:"19:00",pauseFrom:"",pauseTo:""}; }
+  return {slotMin:30,days:days,closedDates:[]};
+}
+function genSlots(ds,durationMin,cfg,occupied,staffId,nowMs){
+  cfg=cfg||defaultHours();
+  if((cfg.closedDates||[]).indexOf(ds)>=0) return [];
+  var dow=new Date(ds+"T12:00:00").getDay();
+  var day=(cfg.days||{})[dow];
+  if(!day||!day.open) return [];
+  function mins(t){var p=String(t||"").split(":");return (+p[0]||0)*60+(+p[1]||0);}
+  var start=mins(day.from), end=mins(day.to), step=cfg.slotMin||30;
+  var pF=day.pauseFrom?mins(day.pauseFrom):null, pT=day.pauseTo?mins(day.pauseTo):null;
+  var out=[];
+  for(var m=start;m+durationMin<=end;m+=step){
+    var s=new Date(ds+"T00:00:00"); s.setMinutes(m);
+    var e=new Date(s.getTime()+durationMin*60000);
+    if(pF!==null&&pT!==null&&overlaps(m,m+durationMin,pF,pT)) continue;
+    var busy=(occupied||[]).some(function(a){
+      if(a.status==="cancelled") return false;
+      if(staffId && a.staff_id && a.staff_id!==staffId) return false;
+      return overlaps(s.getTime(),e.getTime(),new Date(a.starts_at).getTime(),new Date(a.ends_at).getTime());
+    });
+    out.push({iso:s.toISOString(),label:pad2(Math.floor(m/60))+":"+pad2(m%60),free:!busy&&s.getTime()>(nowMs||Date.now())});
+  }
+  return out;
+}
+function findConflict(startMs,endMs,appointments,staffId,ignoreId){
+  return (appointments||[]).find(function(a){
+    if(a.status==="cancelled"||a.id===ignoreId) return false;
+    if(staffId && a.staff_id && a.staff_id!==staffId) return false;
+    return overlaps(startMs,endMs,new Date(a.starts_at).getTime(),new Date(a.ends_at).getTime());
+  })||null;
+}
+function commissionFor(sales,roleRow){
+  var svcPct=Number(roleRow&&roleRow.service_commission_pct)||0;
+  var prodPct=Number(roleRow&&roleRow.product_commission_pct)||0;
+  var svc=0,prod=0,count=0;
+  (sales||[]).forEach(function(s){
+    if(!isRevenueSale(s)) return;
+    svc+=s.services_cents||0; prod+=s.products_cents||0; count++;
+  });
+  return {sales:count,services_cents:svc,products_cents:prod,
+    commission_cents:Math.round(svc*svcPct/100+prod*prodPct/100),svcPct:svcPct,prodPct:prodPct};
+}
+/*PURE-END*/
+
+/* ---------- ícones (SVG próprio, traço) ---------- */
+var ICONS={
+  painel:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  agenda:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  pdv:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  servicos:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8L20 19M8.5 16L20 5"/>',
+  estoque:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+  equipe:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15c1.6.8 2.5 2.4 2.5 5"/>',
+  clientes:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+  financeiro:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+  relatorios:'<path d="M5 3h11l4 4v14H5z"/><path d="M9 17v-5M13 17V8M17 17v-3"/>',
+  horarios:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  espera:'<path d="M5 4h14M5 20h14M7 4c0 5 10 5 10 8S7 15 7 20M17 4c0 5-10 5-10 8"/>',
+  fidelidade:'<path d="M12 3l2.6 5.6L20.5 9.5l-4.3 4.1 1.1 6L12 16.7l-5.3 2.9 1.1-6L3.5 9.5l5.9-.9z"/>',
+  loja:'<path d="M5 8h14l-1.2 12H6.2z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/>',
+  mais:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>',
+  sair:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  config:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+  download:'<path d="M12 3v12M6.5 10.5L12 16l5.5-5.5M4 20h16"/>',
+  whats:'<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 9.5c.5 2.5 3 5 5.5 5.5l1-1.5 2.5 1c-.3 1.5-1.5 2.5-3 2.3C10 16.3 7.7 14 7.2 9.5 7 8 8 6.8 9.5 6.5l1 2.5z"/>'
+};
+function icon(name,size){
+  return '<svg width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||"")+"</svg>";
+}
+
+/* ---------- sessão e API (fetch direto, com timeout) ---------- */
+var session=null;
+try{ session=JSON.parse(localStorage.getItem("bancada_session")||"null"); }catch(e){ session=null; }
+function saveSession(s){
+  session=s;
+  try{
+    if(s) localStorage.setItem("bancada_session",JSON.stringify(s));
+    else localStorage.removeItem("bancada_session");
+  }catch(e){}
+}
+function redirectUrl(){ return location.origin+location.pathname; }
+function ptError(msg){
+  msg=String(msg||"");
+  var map=[
+    [/invalid login credentials/i,"E-mail ou senha incorretos."],
+    [/email not confirmed/i,"Confirme seu e-mail pelo link que enviamos antes de entrar."],
+    [/user already registered/i,"Este e-mail já tem conta. Faça login."],
+    [/password should be at least/i,"A senha precisa ter pelo menos 6 caracteres."],
+    [/rate limit|too many/i,"Muitas tentativas. Aguarde um minuto e tente de novo."],
+    [/row-level security/i,"O banco recusou esta gravação para o seu perfil."],
+    [/duplicate key|already exists/i,"Já existe um registro igual (talvez o endereço/slug esteja em uso)."],
+    [/foreign key/i,"Registro ligado a outro dado não encontrado."],
+    [/jwt|token.*expired|invalid.*token/i,"Sua sessão expirou. Entre novamente."]
+  ];
+  for(var i=0;i<map.length;i++) if(map[i][0].test(msg)) return map[i][1];
+  return msg||"Algo deu errado. Tente novamente.";
+}
+function api(path,opts){
+  opts=opts||{};
+  var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},opts.timeout||TIMEOUT_MS):null;
+  var headers={"apikey":SB_KEY,"Authorization":"Bearer "+((session&&session.access_token)||SB_KEY)};
+  if(opts.body!==undefined) headers["Content-Type"]="application/json";
+  if(opts.prefer) headers["Prefer"]=opts.prefer;
+  return fetch(SB_URL+path,{
+    method:opts.method||"GET",headers:headers,
+    body:opts.body!==undefined?JSON.stringify(opts.body):undefined,
+    signal:ctrl?ctrl.signal:undefined
+  }).then(function(r){
+    if(timer) clearTimeout(timer);
+    return r.text().then(function(t){
+      var data=null; try{ data=t?JSON.parse(t):null; }catch(e){ data=t; }
+      if(!r.ok){
+        var m=(data&&(data.message||data.msg||data.error_description||data.error))||("Erro "+r.status);
+        var err=new Error(ptError(m)); err.status=r.status; err.raw=m; throw err;
+      }
+      return data;
+    });
+  }).catch(function(e){
+    if(timer) clearTimeout(timer);
+    if(e&&e.name==="AbortError") throw new Error("A conexão demorou demais. Verifique a internet e tente de novo.");
+    if(e instanceof TypeError) throw new Error("Sem conexão com o servidor. Verifique a internet e tente de novo.");
+    throw e;
+  });
+}
+function qs(params){
+  var parts=[];
+  Object.keys(params||{}).forEach(function(k){
+    if(params[k]===undefined||params[k]===null) return;
+    parts.push(encodeURIComponent(k)+"="+encodeURIComponent(params[k]));
+  });
+  return parts.length?"?"+parts.join("&"):"";
+}
+function restGet(table,params){ return api("/rest/v1/"+table+qs(params)); }
+function restInsert(table,rows,opts){
+  opts=opts||{};
+  var path="/rest/v1/"+table+(opts.onConflict?"?on_conflict="+encodeURIComponent(opts.onConflict):"");
+  var prefer=(opts.noReturn?"return=minimal":"return=representation")+(opts.ignoreDuplicates?",resolution=ignore-duplicates":"")+(opts.merge?",resolution=merge-duplicates":"");
+  return api(path,{method:"POST",body:rows,prefer:prefer});
+}
+function restPatch(table,params,body){
+  return api("/rest/v1/"+table+qs(params),{method:"PATCH",body:body,prefer:"return=representation"});
+}
+function restDelete(table,params){
+  return api("/rest/v1/"+table+qs(params),{method:"DELETE",prefer:"return=representation"});
+}
+function setSessionFromAuth(data){
+  if(!data||!data.access_token) return null;
+  var s={access_token:data.access_token,refresh_token:data.refresh_token,
+    expires_at:data.expires_at||(Math.floor(Date.now()/1000)+(data.expires_in||3600)),user:data.user||null};
+  saveSession(s); return s;
+}
+function refreshSession(){
+  if(!session||!session.refresh_token) return Promise.resolve(null);
+  return api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:session.refresh_token}})
+    .then(function(d){ return setSessionFromAuth(d); })
+    .catch(function(){ saveSession(null); return null; });
+}
+function ensureFreshSession(){
+  if(!session) return Promise.resolve(null);
+  if(session.expires_at && session.expires_at*1000>Date.now()+60000) return Promise.resolve(session);
+  return refreshSession();
+}
+function authSignIn(email,password){
+  return api("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:password}})
+    .then(function(d){ setSessionFromAuth(d); return d.user; });
+}
+function authSignUp(email,password,name){
+  return api("/auth/v1/signup?redirect_to="+encodeURIComponent(redirectUrl()),
+    {method:"POST",body:{email:email,password:password,data:{full_name:name}}})
+    .then(function(d){
+      if(d&&d.access_token){ setSessionFromAuth(d); return {user:d.user,needsConfirm:false}; }
+      return {user:d,needsConfirm:true};
+    });
+}
+function authRecover(email){
+  return api("/auth/v1/recover?redirect_to="+encodeURIComponent(redirectUrl()),{method:"POST",body:{email:email}});
+}
+function authUpdatePassword(password){
+  return api("/auth/v1/user",{method:"PUT",body:{password:password}});
+}
+function authSignOut(){
+  return api("/auth/v1/logout",{method:"POST",body:{}}).catch(function(){}).then(function(){ saveSession(null); });
+}
+
+/* ---------- estado ---------- */
+var S={
+  user:null,profile:null,roles:[],biz:null,role:null,route:{name:"boot"},
+  cache:{},busy:false,recovery:false,pendingRedirect:null,updateInfo:null,updateCheckedAt:0
+};
+try{ S.pendingRedirect=localStorage.getItem("bancada_redirect")||null; }catch(e){}
+function setPendingRedirect(h){
+  S.pendingRedirect=h;
+  try{ if(h) localStorage.setItem("bancada_redirect",h); else localStorage.removeItem("bancada_redirect"); }catch(e){}
+}
+function toast(msg,isErr){
+  var el=document.getElementById("toast");
+  el.innerHTML='<div class="toast'+(isErr?" err":"")+'">'+esc(msg)+"</div>";
+  clearTimeout(toast._t);
+  toast._t=setTimeout(function(){ el.innerHTML=""; },4200);
+}
+function app(html){ document.getElementById("app").innerHTML=html; window.scrollTo(0,0); }
+function loadingHtml(msg){
+  return '<div class="wrap"><div class="empty"><div class="spin"></div><p>'+esc(msg||"Carregando…")+"</p></div></div>";
+}
+function errHtml(msg,retryHash){
+  return '<div class="wrap"><div class="alert err"><b>Não deu para carregar.</b><br>'+esc(msg)+
+    '</div><p><a class="btn btn-gold" href="'+esc(retryHash||"#/")+'">Tentar novamente</a></p></div>';
+}
+function hoursKey(bizId){ return "bancada_hours_"+bizId; }
+function loadHours(bizId){
+  try{
+    var raw=localStorage.getItem(hoursKey(bizId));
+    if(raw){ var c=JSON.parse(raw); if(c&&c.days) return c; }
+  }catch(e){}
+  return defaultHours();
+}
+function saveHours(bizId,cfg){
+  try{ localStorage.setItem(hoursKey(bizId),JSON.stringify(cfg)); }catch(e){}
+}
+function publicLink(kind,slug){ return redirectUrl()+"#/"+kind+"/"+slug; }
+
+/* ---------- atualização do app ----------
+   Consulta version.json publicado no mesmo repositório do GitHub Pages
+   da versão web. No Android (APK), havendo versão maior, o botão abre
+   o link do APK novo para instalar por cima (mesma assinatura, mantém
+   login e dados). Na web/iPhone, o botão recarrega a página ignorando
+   o cache para pegar a versão nova publicada. */
+function isNativeApp(){ try{ return !!window.AndroidBancada; }catch(e){ return false; } }
+function compareVersions(a,b){
+  var pa=String(a||"0").split("."),pb=String(b||"0").split(".");
+  for(var i=0;i<Math.max(pa.length,pb.length);i++){
+    var na=parseInt(pa[i],10)||0,nb=parseInt(pb[i],10)||0;
+    if(na!==nb) return na>nb?1:-1;
+  }
+  return 0;
+}
+function isNewerVersion(info){
+  if(!info) return false;
+  var code=parseInt(info.versionCode,10);
+  if(!isNaN(code)&&code>0) return code>VERSION_CODE;
+  return compareVersions(info.version,VERSION)>0;
+}
+function fetchVersionInfo(){
+  var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},8000):null;
+  return fetch(UPDATE_CHECK_URL+"?t="+Date.now(),{cache:"no-store",signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){
+      if(timer) clearTimeout(timer);
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      return r.json();
+    }).catch(function(e){ if(timer) clearTimeout(timer); throw e; });
+}
+function checkForUpdate(manual){
+  return fetchVersionInfo().then(function(info){
+    S.updateInfo=info; S.updateCheckedAt=Date.now();
+    if(isNewerVersion(info)){ showUpdateModal(info); return info; }
+    if(manual) toast("Você já está na versão mais recente (v"+VERSION+"). ✅");
+    return info;
+  }).catch(function(){
+    if(manual) toast("Não consegui verificar agora. Confira sua internet e tente de novo.",true);
+    return null;
+  });
+}
+function closeUpdateModal(){
+  var el=document.getElementById("update-overlay");
+  if(el) el.remove();
+}
+function showUpdateModal(info){
+  closeUpdateModal();
+  var notes=info.notes?'<p class="muted">'+esc(info.notes)+"</p>":"";
+  var action=isNativeApp()
+    ? '<button class="btn btn-gold btn-block" data-act="update-download" style="min-height:50px">⬇️ Baixar atualização</button>'+
+      '<p class="muted small">O download abre no navegador. Ao terminar, toque no arquivo e instale por cima — seu login e seus dados continuam.</p>'
+    : '<button class="btn btn-gold btn-block" data-act="update-reload" style="min-height:50px">🔄 Atualizar agora</button>'+
+      '<p class="muted small">A página recarrega já na versão nova, sem perder seu login.</p>';
+  var div=document.createElement("div");
+  div.id="update-overlay"; div.className="update-overlay";
+  div.innerHTML='<div class="update-box" role="dialog" aria-label="Nova versão disponível">'+
+    "<h3>🎉 Nova versão disponível</h3>"+
+    "<p>Saiu a <b>versão "+esc(info.version||"")+"</b> da Bancada. Você está na v"+VERSION+".</p>"+
+    notes+action+
+    '<button class="btn btn-ghost btn-block" data-act="update-dismiss">Agora não</button></div>';
+  document.body.appendChild(div);
+}
+function downloadUpdate(){
+  var url=S.updateInfo&&S.updateInfo.apkUrl;
+  if(!url){ toast("Link da atualização indisponível agora.",true); return; }
+  closeUpdateModal();
+  if(window.AndroidBancada&&window.AndroidBancada.openExternal) window.AndroidBancada.openExternal(url);
+  else window.open(url,"_blank","noopener");
+}
+function reloadForUpdate(){
+  closeUpdateModal();
+  var u=new URL(window.location.href);
+  u.searchParams.set("v",(S.updateInfo&&S.updateInfo.version)||Date.now());
+  window.location.replace(u.toString());
+}
+function updateStatusHtml(){
+  var info=S.updateInfo;
+  if(info&&isNewerVersion(info)){
+    return '<div class="card"><h3 style="margin-top:0">🎉 Versão '+esc(info.version||"")+' disponível</h3>'+
+      (info.notes?'<p class="muted">'+esc(info.notes)+"</p>":"")+
+      (isNativeApp()
+        ? '<button class="btn btn-gold btn-block" data-act="update-download" style="min-height:50px">⬇️ Baixar atualização</button>'+
+          '<p class="muted small">Instale por cima do app atual: login e dados continuam.</p>'
+        : '<button class="btn btn-gold btn-block" data-act="update-reload" style="min-height:50px">🔄 Atualizar agora</button>')+"</div>";
+  }
+  if(info){
+    return '<div class="card"><h3 style="margin-top:0">✅ Tudo atualizado</h3>'+
+      '<p class="muted" style="margin:0">Você já está na versão mais recente (v'+VERSION+").</p></div>";
+  }
+  return '<div class="card"><p class="muted" style="margin:0">Toque em verificar para procurar uma versão nova.</p></div>';
+}
+function viewAtualizacoes(){
+  return '<p class="muted" style="margin-top:0">Versão instalada: <b style="color:var(--txt)">v'+VERSION+"</b></p>"+
+    updateStatusHtml()+
+    '<button class="btn btn-block" data-act="update-check" style="margin-top:14px;min-height:48px">🔍 Verificar atualizações</button>'+
+    '<p class="muted small" style="margin-top:12px">'+(isNativeApp()
+      ? "Quando sair uma versão nova, o app avisa ao abrir e o download é feito por aqui, sem precisar pedir o link."
+      : "Na web e no iPhone a atualização é automática: quando sair uma versão nova, o app avisa ao abrir e recarrega já atualizado.")+"</p>";
+}
+
+/* ---------- contexto do usuário ---------- */
+function loadContext(){
+  if(!session||!session.user) return Promise.resolve(false);
+  S.user=session.user;
+  return Promise.all([
+    restGet("profiles",{select:"*",id:"eq."+S.user.id}).catch(function(){return[];}),
+    restGet("user_roles",{select:"*,business:businesses(id,name,slug,phone,address,description,logo_url,loyalty_goal,loyalty_reward,cancellation_hours,timezone)",user_id:"eq."+S.user.id,active:"eq.true"})
+  ]).then(function(res){
+    S.profile=(res[0]&&res[0][0])||null;
+    S.roles=res[1]||[];
+    if(!S.profile){
+      var meta=(S.user.user_metadata||{});
+      return restInsert("profiles",{id:S.user.id,full_name:meta.full_name||"",phone:meta.phone||null})
+        .then(function(rows){ S.profile=rows&&rows[0]; pickBusiness(); return true; })
+        .catch(function(){ pickBusiness(); return true; });
+    }
+    pickBusiness(); return true;
+  });
+}
+function pickBusiness(){
+  var saved=null;
+  try{ saved=localStorage.getItem("bancada_biz"); }catch(e){}
+  var rank={admin:0,staff:1,client:2};
+  var sorted=S.roles.slice().sort(function(a,b){return (rank[a.role]??9)-(rank[b.role]??9);});
+  var chosen=sorted.find(function(r){return r.business_id===saved&&(r.role==="admin"||r.role==="staff");})
+    ||sorted.find(function(r){return r.role==="admin"||r.role==="staff";})||null;
+  if(chosen){ S.biz=chosen.business; S.role=chosen.role; S.roleRow=chosen; }
+  else { S.biz=null; S.role=null; S.roleRow=null; }
+}
+function isStaffOrAdmin(){ return S.role==="admin"||S.role==="staff"; }
+function profilesByIds(ids){
+  var uniq=[...new Set((ids||[]).filter(Boolean))];
+  if(!uniq.length) return Promise.resolve({});
+  return restGet("profiles",{select:"id,full_name,phone,avatar_url",id:"in.("+uniq.join(",")+")"})
+    .then(function(rows){
+      var map={}; (rows||[]).forEach(function(p){map[p.id]=p;}); return map;
+    }).catch(function(){ return {}; });
+}
+
+/* ---------- roteador ---------- */
+function parseRoute(){
+  var h=location.hash||"#/";
+  if(h.indexOf("access_token=")>=0||h.indexOf("error=")>=0) return {name:"authcallback",raw:h};
+  var parts=h.replace(/^#\/?/,"").split("/").filter(function(x){return x!=="";});
+  if(!parts.length) return {name:"home"};
+  if(parts[0]==="b"&&parts[1]) return {name:"public-book",slug:decodeURIComponent(parts[1])};
+  if(parts[0]==="loja"&&parts[1]) return {name:"public-store",slug:decodeURIComponent(parts[1])};
+  if(parts[0]==="app") return {name:"app",view:parts[1]||"painel",arg:parts[2]?decodeURIComponent(parts[2]):null};
+  return {name:parts[0],arg:parts[1]?decodeURIComponent(parts[1]):null};
+}
+function go(hash){ if(location.hash===hash) route(); else location.hash=hash; }
+var routeSeq=0;
+function route(){
+  var r=parseRoute(); S.route=r;
+  var seq=++routeSeq;
+  var stale=function(){ return seq!==routeSeq; };
+  if(r.name==="authcallback") return handleAuthCallback(r.raw);
+  if(r.name==="public-book") return viewPublicBook(r.slug,stale);
+  if(r.name==="public-store") return viewPublicStore(r.slug,stale);
+  if(r.name==="entrar") return viewAuth("login");
+  if(r.name==="cadastro") return viewAuth("signup");
+  if(r.name==="recuperar") return viewAuth("recover");
+  if(r.name==="nova-senha") return viewNewPassword();
+  if(!S.user){
+    if(r.name==="home") return viewLanding();
+    setPendingRedirect(location.hash);
+    return viewAuth("login");
+  }
+  if(r.name==="home"){
+    if(S.pendingRedirect){ var p=S.pendingRedirect; setPendingRedirect(null); return go(p); }
+    return go(isStaffOrAdmin()?"#/app/painel":"#/meus");
+  }
+  if(r.name==="criar") return viewOnboarding();
+  if(r.name==="meus") return viewClientPortal(stale);
+  if(r.name==="app"){
+    if(!isStaffOrAdmin()) return go("#/meus");
+    return viewApp(r.view,r.arg,stale);
+  }
+  return viewLanding();
+}
+function handleAuthCallback(raw){
+  var params=new URLSearchParams(raw.replace(/^#\/?/,""));
+  var err=params.get("error_description")||params.get("error");
+  if(err){
+    history.replaceState(null,"",location.pathname);
+    app('<div class="wrap"><div class="alert err"><b>O link não funcionou.</b><br>'+esc(decodeURIComponent(String(err).replace(/\+/g," ")))+
+      '</div><p><a class="btn btn-gold" href="#/recuperar">Pedir um novo link</a></p></div>');
+    return;
+  }
+  var type=params.get("type");
+  var at=params.get("access_token"), rt=params.get("refresh_token");
+  if(at){
+    saveSession({access_token:at,refresh_token:rt,
+      expires_at:Math.floor(Date.now()/1000)+(parseInt(params.get("expires_in")||"3600",10)),user:null});
+    history.replaceState(null,"",location.pathname);
+    if(type==="recovery"){
+      S.recovery=true;
+      app(loadingHtml("Validando o link de recuperação…"));
+      return api("/auth/v1/user").then(function(u){
+        session.user=u; saveSession(session); S.user=u;
+        go("#/nova-senha");
+      }).catch(function(e){
+        saveSession(null);
+        app(errHtml("O link de recuperação expirou ou já foi usado. Peça um novo.","#/recuperar"));
+      });
+    }
+    app(loadingHtml("Confirmando sua conta…"));
+    return api("/auth/v1/user").then(function(u){
+      session.user=u; saveSession(session);
+      return loadContext();
+    }).then(function(){
+      toast("Conta confirmada. Bem-vindo à Bancada.");
+      go(isStaffOrAdmin()?"#/app/painel":"#/meus");
+    }).catch(function(){ saveSession(null); go("#/entrar"); });
+  }
+  go("#/");
+}
+
+/* ---------- telas públicas / autenticação ---------- */
+function viewLanding(){
+  app(
+  '<div class="wrap" style="max-width:760px">'+
+    '<div class="hero"><div class="eyebrow">Gestão para barbearias</div>'+
+    '<div class="brand">BANCADA</div>'+
+    '<p class="muted" style="max-width:520px;margin:10px auto 0">Agenda, agendamento online, PDV, estoque, loja, fidelidade, comissões e financeiro — num lugar só, no celular.</p></div>'+
+    '<div class="grid grid2" style="margin-top:26px">'+
+      '<a class="btn btn-gold btn-block" href="#/entrar" style="min-height:50px">Entrar</a>'+
+      '<a class="btn btn-block" href="#/cadastro" style="min-height:50px">Criar conta grátis</a>'+
+    '</div>'+
+    '<div class="grid grid-desk2" style="margin-top:22px">'+
+      featureCard("agenda","Agenda sem conflito","Horários por profissional, com pausa, folga e lista de espera.")+
+      featureCard("pdv","PDV rápido","Pix, cartão ou dinheiro, com baixa de estoque e selo de fidelidade.")+
+      featureCard("loja","Loja e agendamento por link","Seu cliente agenda e compra pelo link da sua barbearia.")+
+      featureCard("financeiro","Comissões e financeiro","Percentual por profissional, receita por dia e por forma de pagamento.")+
+    '</div>'+
+    '<p class="footer-note">Bancada v'+VERSION+' · Feito para o dia a dia da barbearia</p>'+
+  "</div>");
+}
+function featureCard(ic,title,desc){
+  return '<div class="card"><div class="gold">'+icon(ic,24)+'</div><h3 style="margin:8px 0 4px">'+esc(title)+'</h3><p class="muted small" style="margin:0">'+esc(desc)+"</p></div>";
+}
+function viewAuth(mode){
+  var title=mode==="signup"?"Criar conta":mode==="recover"?"Recuperar senha":"Bem-vindo de volta";
+  var sub=mode==="signup"?"Leva menos de 2 minutos. Depois você cria sua barbearia ou agenda como cliente.":
+    mode==="recover"?"Enviamos um link para o seu e-mail para você criar uma nova senha.":
+    "Entre para acessar sua agenda.";
+  var form="";
+  if(mode==="recover"){
+    form='<form data-form="recover">'+
+      '<div class="field"><label class="label" for="f-email">E-mail</label><input class="input" id="f-email" name="email" type="email" required autocomplete="email" placeholder="voce@exemplo.com"></div>'+
+      '<button class="btn btn-gold btn-block" type="submit" style="min-height:50px">Enviar link de recuperação</button></form>'+
+      '<p class="muted small" style="text-align:center;margin-top:16px">Lembrou a senha? <a href="#/entrar">Entrar</a></p>';
+  }else{
+    form='<form data-form="'+(mode==="signup"?"signup":"login")+'">'+
+      (mode==="signup"?
+        '<div class="field"><label class="label" for="f-name">Seu nome</label><input class="input" id="f-name" name="name" required autocomplete="name" placeholder="Como quer ser chamado"></div>'+
+        '<div class="field"><label class="label" for="f-phone">WhatsApp (opcional)</label><input class="input" id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="(44) 99999-9999"></div>':"")+
+      '<div class="field"><label class="label" for="f-email">E-mail</label><input class="input" id="f-email" name="email" type="email" required autocomplete="email" placeholder="voce@exemplo.com"></div>'+
+      '<div class="field"><label class="label" for="f-pass">Senha</label><input class="input" id="f-pass" name="password" type="password" required autocomplete="'+(mode==="signup"?"new-password":"current-password")+'" placeholder="'+(mode==="signup"?"Mínimo 6 caracteres":"Sua senha")+'"></div>'+
+      (mode==="login"?'<p style="text-align:right;margin:0 0 12px"><a href="#/recuperar" class="small">Esqueci minha senha</a></p>':"")+
+      '<button class="btn btn-gold btn-block" type="submit" style="min-height:50px">'+(mode==="signup"?"Criar conta":"Entrar")+"</button></form>"+
+      '<p class="muted small" style="text-align:center;margin-top:16px">'+
+      (mode==="signup"?'Já tem conta? <a href="#/entrar">Entrar</a>':'Ainda não tem conta? <a href="#/cadastro">Criar agora</a>')+"</p>";
+  }
+  app('<div class="wrap" style="max-width:480px;padding-top:40px">'+
+    '<p style="text-align:center"><a href="#/" class="brand">BANCADA</a></p>'+
+    '<div class="card" style="padding:24px"><h1 style="font-size:27px">'+title+'</h1><p class="muted" style="margin:6px 0 20px">'+sub+"</p>"+form+"</div>"+
+    '<p class="footer-note">Bancada v'+VERSION+"</p></div>");
+}
+function viewNewPassword(){
+  if(!session){ go("#/recuperar"); return; }
+  app('<div class="wrap" style="max-width:480px;padding-top:40px">'+
+    '<p style="text-align:center"><a href="#/" class="brand">BANCADA</a></p>'+
+    '<div class="card" style="padding:24px"><h1 style="font-size:27px">Nova senha</h1>'+
+    '<p class="muted" style="margin:6px 0 20px">Crie uma nova senha para a sua conta. Você só entra depois de salvar.</p>'+
+    '<form data-form="new-password">'+
+    '<div class="field"><label class="label" for="np1">Nova senha</label><input class="input" id="np1" name="password" type="password" required autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>'+
+    '<div class="field"><label class="label" for="np2">Repita a senha</label><input class="input" id="np2" name="password2" type="password" required autocomplete="new-password" placeholder="Repita para confirmar"></div>'+
+    '<button class="btn btn-gold btn-block" type="submit" style="min-height:50px">Salvar nova senha</button></form></div></div>');
+}
+function viewOnboarding(){
+  app('<div class="wrap" style="max-width:560px;padding-top:30px">'+
+    '<div class="eyebrow">Novo estabelecimento</div><h1 style="margin:6px 0">Configure sua bancada</h1>'+
+    '<p class="muted">Você vira o administrador. Já criamos dois serviços de exemplo para você começar — dá para editar depois.</p>'+
+    '<form data-form="onboarding" class="card" style="margin-top:18px;padding:22px">'+
+    '<div class="field"><label class="label" for="ob-name">Nome da barbearia</label><input class="input" id="ob-name" name="name" required placeholder="Ex.: Barbearia do Zé"></div>'+
+    '<div class="field"><label class="label" for="ob-phone">WhatsApp do estabelecimento</label><input class="input" id="ob-phone" name="phone" type="tel" placeholder="(44) 99999-9999"><p class="dim small" style="margin:5px 0 0">É para este número que chegam pedidos e agendamentos pelo link público.</p></div>'+
+    '<div class="field"><label class="label" for="ob-address">Endereço (opcional)</label><input class="input" id="ob-address" name="address" placeholder="Rua, número, bairro, cidade"></div>'+
+    '<div class="field"><label class="label" for="ob-desc">Descrição (opcional)</label><textarea class="input" id="ob-desc" name="description" placeholder="Uma frase sobre a sua barbearia"></textarea></div>'+
+    '<button class="btn btn-gold btn-block" type="submit" style="min-height:50px">Criar estabelecimento</button>'+
+    '<p style="text-align:center;margin:14px 0 0"><a href="#/meus" class="small muted">Agora não, sou cliente</a></p>'+
+    "</form></div>");
+}
+
+/* ---------- casca do app (admin/equipe) ---------- */
+var NAV=[
+  ["painel","Painel","painel"],["agenda","Agenda","agenda"],["pdv","PDV","pdv"],
+  ["servicos","Serviços","servicos"],["estoque","Estoque","estoque"],["equipe","Equipe","equipe"],
+  ["clientes","Clientes","clientes"],["financeiro","Financeiro","financeiro"],["relatorios","Relatórios","relatorios"],
+  ["espera","Lista de espera","espera"],["fidelidade","Fidelidade","fidelidade"],["horarios","Horários e loja","horarios"]
+];
+function shell(view,title,content,actionsHtml){
+  var biz=S.biz||{};
+  var side='<aside class="side"><div class="brand">BANCADA<small>'+esc(biz.name||"")+" · "+esc(ROLE_LABEL[S.role]||"")+"</small></div>"+
+    NAV.map(function(n){
+      return '<button class="navitem'+(view===n[0]?" on":"")+'" data-act="nav" data-view="'+n[0]+'">'+icon(n[2],19)+esc(n[1])+"</button>";
+    }).join("")+
+    '<div style="border-top:1px solid var(--hair);margin-top:14px;padding-top:10px">'+
+    '<button class="navitem'+(view==="atualizacoes"?" on":"")+'" data-act="nav" data-view="atualizacoes">'+icon("download",19)+"Atualizações"+
+      (S.updateInfo&&isNewerVersion(S.updateInfo)?'<span class="badge-dot">1</span>':"")+"</button>"+
+    '<button class="navitem" data-act="nav" data-view="meus">'+icon("clientes",19)+'Meus agendamentos</button>'+
+    '<button class="navitem" data-act="logout">'+icon("sair",19)+"Sair</button></div></aside>";
+  var bottom='<nav class="bottomnav">'+
+    [["painel","Painel"],["agenda","Agenda"],["pdv","PDV"],["clientes","Clientes"],["mais","Mais"]].map(function(n){
+      var on=(view===n[0])||(n[0]==="mais"&&["servicos","estoque","equipe","financeiro","relatorios","espera","fidelidade","horarios","atualizacoes","mais"].indexOf(view)>=0);
+      return '<button class="'+(on?"on":"")+'" data-act="nav" data-view="'+n[0]+'">'+icon(n[0]==="mais"?"mais":n[0],21)+n[1]+"</button>";
+    }).join("")+"</nav>";
+  return side+
+    '<header class="topbar"><div class="topbar-in app-top"><div><div class="eyebrow">'+esc(biz.name||"Bancada")+'</div><h2>'+esc(title)+"</h2></div>"+
+    '<div class="row">'+(actionsHtml||"")+'</div></div></header>'+
+    '<main class="wrap app-wrap">'+content+
+    '<p class="footer-note">Bancada v'+VERSION+" · "+esc(biz.name||"")+"</p></main>"+bottom;
+}
+function viewApp(view,arg,stale){
+  var titles={painel:"Painel do dia",agenda:"Agenda",pdv:"Checkout PDV",servicos:"Serviços",estoque:"Estoque",
+    equipe:"Equipe e comissões",clientes:"Clientes",financeiro:"Financeiro",relatorios:"Relatórios",
+    espera:"Lista de espera",fidelidade:"Fidelidade",horarios:"Horários e estabelecimento",atualizacoes:"Atualizações",mais:"Mais opções"};
+  var fn={painel:viewPainel,agenda:viewAgenda,pdv:viewPdv,servicos:viewServicos,estoque:viewEstoque,
+    equipe:viewEquipe,clientes:viewClientes,financeiro:viewFinanceiro,relatorios:viewRelatorios,
+    espera:viewEspera,fidelidade:viewFidelidadeAdmin,horarios:viewHorarios,atualizacoes:viewAtualizacoes,mais:viewMais}[view]||viewPainel;
+  app(shell(view,titles[view]||"Bancada",'<div class="empty"><div class="spin"></div><p>Carregando…</p></div>'));
+  Promise.resolve(fn(arg)).then(function(html){
+    if(stale&&stale()) return;
+    if(html) app(shell(view,titles[view]||"Bancada",html.html||html,html.actions||""));
+  }).catch(function(e){
+    if(stale&&stale()) return;
+    app(shell(view,titles[view]||"Bancada",'<div class="alert err"><b>Não deu para carregar.</b><br>'+esc(e.message)+
+      '</div><p><button class="btn btn-gold" data-act="reload">Tentar novamente</button></p>'));
+  });
+}
+function viewMais(){
+  var tiles=NAV.filter(function(n){return ["painel","agenda","pdv","clientes"].indexOf(n[0])<0;}).map(function(n){
+    return '<button class="menu-tile" data-act="nav" data-view="'+n[0]+'">'+icon(n[2],24)+"<b>"+esc(n[1])+"</b><span>"+esc({
+      servicos:"Preços e duração",estoque:"Produtos e quantidades",equipe:"Membros e comissões",
+      financeiro:"Receita e ticket médio",relatorios:"Gráficos do período",espera:"Avisar pelo WhatsApp",
+      fidelidade:"Selos e recompensas",horarios:"Funcionamento e links públicos"}[n[0]]||"")+"</span></button>";
+  }).join("");
+  var updTile='<button class="menu-tile" data-act="nav" data-view="atualizacoes">'+icon("download",24)+
+    "<b>Atualizações"+(S.updateInfo&&isNewerVersion(S.updateInfo)?'<span class="badge-dot">1</span>':"")+"</b>"+
+    "<span>Versão v"+VERSION+" — verificar versão nova</span></button>";
+  return '<div class="menu-grid">'+tiles+updTile+"</div>"+
+    '<div class="card" style="margin-top:14px"><div class="spread"><div><b>'+esc((S.profile&&S.profile.full_name)||S.user.email)+'</b><div class="muted small">'+esc(S.user.email)+" · "+esc(ROLE_LABEL[S.role]||"")+"</div></div>"+
+    '<button class="btn btn-sm" data-act="logout">'+icon("sair",16)+" Sair</button></div>"+
+    '<div class="row wrap-flex" style="margin-top:12px"><button class="btn btn-sm btn-ghost" data-act="nav" data-view="meus">Meus agendamentos</button>'+
+    '<a class="btn btn-sm btn-ghost" href="#/criar">Criar outro estabelecimento</a></div></div>';
+}
+function dayRange(ds){
+  var s=new Date(ds+"T00:00:00"), e=new Date(s); e.setDate(e.getDate()+1);
+  return {from:s.toISOString(),to:e.toISOString()};
+}
+function apptServicesLabel(a){
+  var items=(a.appointment_items||[]).map(function(i){return i.service&&i.service.name;}).filter(Boolean);
+  return items.length?items.join(" + "):"Atendimento";
+}
+
+/* ---------- painel do dia ---------- */
+function viewPainel(){
+  var ds=todayStr(), r=dayRange(ds), bizId=S.biz.id;
+  return Promise.all([
+    restGet("sales",{select:"*",business_id:"eq."+bizId,created_at:"gte."+r.from,and:"(created_at.lt."+r.to+")",order:"created_at.desc"}),
+    restGet("appointments",{select:"*,appointment_items(*,service:services(name))",business_id:"eq."+bizId,starts_at:"gte."+r.from,and:"(starts_at.lt."+r.to+")",order:"starts_at.asc"}),
+    restGet("products",{select:"id,name,stock_qty,low_stock_threshold,kind,active",business_id:"eq."+bizId,active:"eq.true"}),
+    restGet("user_roles",{select:"id,role",business_id:"eq."+bizId,active:"eq.true"}),
+    restGet("waitlist",{select:"id",business_id:"eq."+bizId,notified:"eq.false"})
+  ]).then(function(res){
+    var sales=res[0]||[], appts=res[1]||[], prods=res[2]||[], roles=res[3]||[], wait=res[4]||[];
+    var paid=sales.filter(isRevenueSale), pending=sales.filter(function(s){return s.status==="pending";});
+    var revenue=paid.reduce(function(a,s){return a+(s.total_cents||0);},0);
+    var prodRev=paid.reduce(function(a,s){return a+(s.products_cents||0);},0);
+    var ticket=paid.length?Math.round(revenue/paid.length):0;
+    var activeAppts=appts.filter(function(a){return a.status!=="cancelled";});
+    var done=appts.filter(function(a){return a.status==="completed";}).length;
+    var low=prods.filter(function(p){return p.stock_qty<=(p.low_stock_threshold||0);});
+    var staffCount=roles.filter(function(x){return x.role==="staff"||x.role==="admin";}).length;
+    var now=Date.now();
+    var next=activeAppts.filter(function(a){return new Date(a.ends_at).getTime()>now&&a.status!=="completed";}).slice(0,5);
+    var html=
+    '<p class="muted" style="margin:0 0 14px">'+esc(fmtDateFull(ds))+"</p>"+
+    '<div class="grid grid2 grid-desk4">'+
+      statCard("Receita de hoje",fmt(revenue),paid.length+" venda(s)")+
+      statCard("Ticket médio",fmt(ticket),"produtos: "+fmt(prodRev))+
+      statCard("Atendimentos",String(activeAppts.length),done+" finalizado(s)")+
+      statCard("Equipe ativa",String(staffCount),wait.length+" na lista de espera")+
+    "</div>";
+    if(pending.length){
+      var pendTotal=pending.reduce(function(a,s){return a+(s.total_cents||0);},0);
+      html+='<div class="alert" style="margin-top:14px"><b>'+pending.length+' pedido(s) da loja aguardando pagamento</b> · '+fmt(pendTotal)+
+        '<div style="margin-top:9px"><button class="btn btn-sm btn-gold" data-act="nav" data-view="pdv">Ver pedidos no PDV</button></div></div>';
+    }
+    html+='<div class="grid grid-desk2" style="margin-top:14px"><section class="card"><div class="spread"><h3>Próximos atendimentos</h3>'+
+      '<button class="btn btn-sm btn-ghost" data-act="nav" data-view="agenda">Agenda</button></div>'+
+      (next.length?next.map(function(a){
+        return '<div class="listitem"><div class="avatar">'+esc(initials(a.client_name))+'</div><div style="flex:1;min-width:0"><b>'+esc(a.client_name||"Cliente")+'</b>'+
+          '<div class="muted small">'+fmtTime(a.starts_at)+"–"+fmtTime(a.ends_at)+" · "+esc(apptServicesLabel(a))+"</div></div>"+
+          '<div style="text-align:right"><b>'+fmt(a.total_cents)+"</b><div>"+statusChip(a.status)+"</div></div></div>";
+      }).join(""):'<div class="empty">Nenhum atendimento restante hoje.<br><button class="btn btn-gold btn-sm" style="margin-top:12px" data-act="nav" data-view="agenda">Agendar</button></div>')+
+      "</section>"+
+      '<section class="card"><div class="spread"><h3>Estoque baixo</h3><button class="btn btn-sm btn-ghost" data-act="nav" data-view="estoque">Estoque</button></div>'+
+      (low.length?low.slice(0,6).map(function(p){
+        return '<div class="listitem"><div style="flex:1"><b>'+esc(p.name)+'</b><div class="muted small">'+(p.kind==="internal"?"Uso interno":"Revenda")+'</div></div>'+
+          '<span class="chip '+(p.stock_qty<=0?"bad":"warn")+'">'+p.stock_qty+" un.</span></div>";
+      }).join(""):'<div class="empty">Nenhum produto abaixo do mínimo.</div>')+
+      "</section></div>"+
+      '<section class="card" style="margin-top:14px"><h3>Links para seus clientes</h3>'+
+      '<p class="muted small">Compartilhe no Instagram e no WhatsApp da barbearia.</p>'+
+      linkRow("Agendamento online",publicLink("b",S.biz.slug))+
+      linkRow("Loja",publicLink("loja",S.biz.slug))+
+      "</section>";
+    return html;
+  });
+}
+function statCard(k,v,sub){
+  return '<div class="stat"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div><div class="muted small">'+esc(sub||"")+"</div></div>";
+}
+function linkRow(label,url){
+  return '<div class="listitem"><div style="flex:1;min-width:0"><b>'+esc(label)+'</b><div class="dim small" style="word-break:break-all;user-select:all">'+esc(url)+'</div></div>'+
+    '<a class="btn btn-sm btn-ghost" href="'+esc(url.slice(url.indexOf("#")))+'">Abrir</a></div>';
+}
+
+/* ---------- agenda ---------- */
+var agendaState={date:todayStr(),staff:"all",showForm:false};
+function viewAgenda(){
+  var ds=agendaState.date, r=dayRange(ds), bizId=S.biz.id;
+  return Promise.all([
+    restGet("appointments",{select:"*,appointment_items(*,service:services(name,duration_min))",business_id:"eq."+bizId,starts_at:"gte."+r.from,and:"(starts_at.lt."+r.to+")",order:"starts_at.asc"}),
+    restGet("services",{select:"*",business_id:"eq."+bizId,active:"eq.true",order:"name.asc"}),
+    restGet("user_roles",{select:"*",business_id:"eq."+bizId,active:"eq.true",role:"in.(admin,staff)"})
+  ]).then(function(res){
+    var appts=res[0]||[], services=res[1]||[], team=res[2]||[];
+    S.cache.agenda={appts:appts,services:services,team:team};
+    return profilesByIds(team.map(function(t){return t.user_id;})).then(function(profs){
+      S.cache.agenda.profs=profs;
+      var shown=appts.filter(function(a){return agendaState.staff==="all"||a.staff_id===agendaState.staff;});
+      var html='<div class="row wrap-flex" style="margin-bottom:14px">'+
+        '<input class="input" type="date" style="width:auto;flex:1;min-width:150px" value="'+ds+'" data-change="agenda-date" aria-label="Data da agenda">'+
+        '<button class="btn btn-ghost" data-act="agenda-today">Hoje</button>'+
+        '<button class="btn btn-gold" data-act="toggle-appt-form">'+(agendaState.showForm?"Fechar":"＋ Novo agendamento")+"</button></div>";
+      if(team.length>1){
+        html+='<div class="tabs" style="margin-bottom:12px"><button class="tab'+(agendaState.staff==="all"?" on":"")+'" data-act="agenda-staff" data-id="all">Todos</button>'+
+          team.map(function(t){
+            var nm=(profs[t.user_id]&&profs[t.user_id].full_name)||"Profissional";
+            return '<button class="tab'+(agendaState.staff===t.user_id?" on":"")+'" data-act="agenda-staff" data-id="'+t.user_id+'">'+esc(nm)+"</button>";
+          }).join("")+"</div>";
+      }
+      if(agendaState.showForm) html+=apptFormHtml(services,team,profs,ds);
+      html+='<p class="muted" style="margin:4px 0 10px"><b style="color:var(--txt)">'+esc(fmtDateFull(ds))+"</b> · "+
+        shown.filter(function(a){return a.status!=="cancelled";}).length+" atendimento(s)</p>";
+      if(!shown.length){
+        html+='<div class="card empty">Nenhum agendamento neste dia.</div>';
+      }else{
+        html+='<div class="card"><div class="timeline">'+shown.map(function(a){
+          var staffName=a.staff_id&&profs[a.staff_id]?profs[a.staff_id].full_name:null;
+          var wa=a.client_phone?waLink(a.client_phone,"Olá "+(a.client_name||"")+"! Confirmando seu horário em "+S.biz.name+" no dia "+fmtDate(a.starts_at)+" às "+fmtTime(a.starts_at)+"."):null;
+          var actions="";
+          if(a.status==="scheduled") actions+='<button class="btn btn-sm" data-act="appt-status" data-id="'+a.id+'" data-status="confirmed">Confirmar</button>';
+          if(a.status==="scheduled"||a.status==="confirmed") actions+='<button class="btn btn-sm btn-ok" data-act="appt-status" data-id="'+a.id+'" data-status="in_progress">Iniciar</button>';
+          if(a.status==="in_progress") actions+='<button class="btn btn-sm btn-gold" data-act="appt-status" data-id="'+a.id+'" data-status="completed">Finalizar</button>';
+          if(a.status!=="cancelled"&&a.status!=="completed") actions+='<button class="btn btn-sm btn-danger" data-act="appt-cancel" data-id="'+a.id+'">Cancelar</button>';
+          if(wa) actions+='<a class="btn btn-sm btn-ghost" target="_blank" rel="noopener" href="'+esc(wa)+'">'+icon("whats",16)+" Avisar</a>";
+          return '<div class="tl-item"><div class="tl-time">'+fmtTime(a.starts_at)+'</div><div class="tl-dot"></div>'+
+            '<div class="spread"><div style="min-width:0"><b>'+esc(a.client_name||"Cliente")+"</b> "+statusChip(a.status)+
+            '<div class="muted small">'+fmtTime(a.starts_at)+"–"+fmtTime(a.ends_at)+" · "+esc(apptServicesLabel(a))+
+            (staffName?" · com "+esc(staffName):"")+(a.client_phone?" · "+esc(a.client_phone):"")+"</div>"+
+            (a.notes?'<div class="dim small">'+esc(a.notes)+"</div>":"")+"</div>"+
+            "<b>"+fmt(a.total_cents)+"</b></div>"+
+            (actions?'<div class="row wrap-flex" style="margin-top:9px">'+actions+"</div>":"")+"</div>";
+        }).join("")+"</div></div>";
+      }
+      return html;
+    });
+  });
+}
+function apptFormHtml(services,team,profs,ds){
+  return '<form data-form="new-appt" class="card" style="margin-bottom:14px"><h3 style="margin-bottom:12px">Novo agendamento</h3>'+
+    '<div class="grid grid2">'+
+    '<div class="field"><label class="label">Nome do cliente</label><input class="input" name="client_name" required placeholder="Nome"></div>'+
+    '<div class="field"><label class="label">WhatsApp</label><input class="input" name="client_phone" type="tel" placeholder="(44) 99999-9999"></div>'+
+    '<div class="field"><label class="label">Data</label><input class="input" name="date" type="date" required value="'+ds+'"></div>'+
+    '<div class="field"><label class="label">Hora</label><input class="input" name="time" type="time" required value="10:00"></div>'+
+    '<div class="field"><label class="label">Profissional</label><select class="input" name="staff_id"><option value="">Primeiro disponível</option>'+
+      team.map(function(t){return '<option value="'+t.user_id+'">'+esc((profs[t.user_id]&&profs[t.user_id].full_name)||"Profissional")+"</option>";}).join("")+"</select></div>"+
+    "</div>"+
+    '<label class="label">Serviços</label><div class="grid" style="margin-bottom:12px">'+
+    (services.length?services.map(function(s){
+      return '<label class="pick" style="cursor:pointer"><input type="checkbox" name="service" value="'+s.id+'" style="width:22px;height:22px;accent-color:var(--gold)">'+
+        '<span style="flex:1"><b>'+esc(s.name)+'</b><span class="muted small" style="display:block">'+s.duration_min+" min</span></span><b>"+fmt(s.price_cents)+"</b></label>";
+    }).join(""):'<p class="muted">Cadastre um serviço primeiro.</p>')+"</div>"+
+    '<div class="field"><label class="label">Observações (opcional)</label><input class="input" name="notes" placeholder="Ex.: prefere máquina 2"></div>'+
+    '<button class="btn btn-gold btn-block" type="submit">Agendar (confere conflito)</button></form>';
+}
+function createAppointmentChecked(opts){
+  /* Recalcula preço/duração a partir do banco e confere conflito antes de gravar. */
+  return restGet("services",{select:"*",id:"in.("+opts.serviceIds.join(",")+")",business_id:"eq."+opts.businessId,active:"eq.true"})
+    .then(function(fresh){
+      if(!fresh||fresh.length!==opts.serviceIds.length) throw new Error("Um dos serviços não está mais disponível. Atualize a página.");
+      var ordered=opts.serviceIds.map(function(id){return fresh.find(function(s){return s.id===id;});});
+      var duration=ordered.reduce(function(a,s){return a+(s.duration_min||30);},0);
+      var total=ordered.reduce(function(a,s){return a+(s.price_cents||0);},0);
+      var start=new Date(opts.startsAt), end=new Date(start.getTime()+duration*60000);
+      var ds=dateStr(start), r=dayRange(ds);
+      return restGet("appointments",{select:"id,starts_at,ends_at,staff_id,status,client_name",business_id:"eq."+opts.businessId,
+          starts_at:"gte."+r.from,and:"(starts_at.lt."+r.to+")"})
+        .catch(function(){ return []; })
+        .then(function(dayAppts){
+          var conflict=findConflict(start.getTime(),end.getTime(),dayAppts||[],opts.staffId||null,null);
+          if(conflict) throw new Error("Horário ocupado"+(conflict.client_name?" ("+conflict.client_name+" às "+fmtTime(conflict.starts_at)+")":"")+". Escolha outro horário.");
+          /* Sem conta: o banco aceita o insert público, mas não o RETURNING
+             (anon não pode ler a linha). Gera o id aqui e insere sem retorno. */
+          var apptBody={
+            business_id:opts.businessId,client_id:opts.clientId||null,staff_id:opts.staffId||null,
+            client_name:opts.clientName,client_phone:opts.clientPhone||null,
+            starts_at:start.toISOString(),ends_at:end.toISOString(),
+            status:"scheduled",total_cents:total,notes:opts.notes||null
+          };
+          if(opts.noAccount) apptBody.id=crypto.randomUUID();
+          return restInsert("appointments",apptBody,opts.noAccount?{noReturn:true}:undefined).then(function(rows){
+            var appt=opts.noAccount?apptBody:rows[0];
+            var items=ordered.map(function(s,i){
+              return {appointment_id:appt.id,service_id:s.id,duration_min:s.duration_min,price_cents:s.price_cents,position:i};
+            });
+            return restInsert("appointment_items",items,opts.noAccount?{noReturn:true}:undefined)
+              .then(function(){ return {appt:appt,total:total,duration:duration,services:ordered}; });
+          });
+        });
+    });
+}
+
+/* ---------- serviços ---------- */
+var svcState={editing:null,showForm:false};
+function viewServicos(){
+  return restGet("services",{select:"*",business_id:"eq."+S.biz.id,order:"name.asc"}).then(function(rows){
+    S.cache.services=rows||[];
+    var html='<div class="spread" style="margin-bottom:14px"><p class="muted" style="margin:0">'+(rows||[]).length+' serviço(s)</p>'+
+      '<button class="btn btn-gold" data-act="svc-new">＋ Novo serviço</button></div>';
+    if(svcState.showForm||svcState.editing){
+      var e=svcState.editing?(rows||[]).find(function(x){return x.id===svcState.editing;}):null;
+      html+='<form data-form="service" class="card" style="margin-bottom:14px"><h3 style="margin-bottom:12px">'+(e?"Editar serviço":"Novo serviço")+"</h3>"+
+        '<input type="hidden" name="id" value="'+(e?e.id:"")+'">'+
+        '<div class="field"><label class="label">Nome</label><input class="input" name="name" required value="'+esc(e?e.name:"")+'" placeholder="Ex.: Corte degradê"></div>'+
+        '<div class="grid grid2"><div class="field"><label class="label">Preço (R$)</label><input class="input" name="price" required inputmode="decimal" value="'+(e?moneyInput(e.price_cents):"")+'" placeholder="60,00"></div>'+
+        '<div class="field"><label class="label">Duração (min)</label><input class="input" name="duration" type="number" min="5" step="5" required value="'+(e?e.duration_min:40)+'"></div></div>'+
+        '<div class="field"><label class="label">Descrição (opcional)</label><input class="input" name="description" value="'+esc(e&&e.description||"")+'" placeholder="O que está incluso"></div>'+
+        '<div class="row"><button class="btn btn-gold" type="submit">Salvar</button><button class="btn btn-ghost" type="button" data-act="svc-cancel">Cancelar</button></div></form>';
+    }
+    html+='<div class="card">'+((rows||[]).length?rows.map(function(s){
+      return '<div class="listitem"><div style="flex:1;min-width:0"><b>'+esc(s.name)+"</b> "+(s.active?'<span class="chip ok">Ativo</span>':'<span class="chip">Inativo</span>')+
+        '<div class="muted small">'+s.duration_min+" min"+(s.description?" · "+esc(s.description):"")+"</div></div>"+
+        "<b>"+fmt(s.price_cents)+"</b>"+
+        '<div class="row wrap-flex"><button class="btn btn-sm" data-act="svc-edit" data-id="'+s.id+'">Editar</button>'+
+        '<button class="btn btn-sm btn-ghost" data-act="svc-toggle" data-id="'+s.id+'" data-active="'+(s.active?"0":"1")+'">'+(s.active?"Desativar":"Ativar")+"</button>"+
+        '<button class="btn btn-sm btn-danger" data-act="svc-delete" data-id="'+s.id+'">Excluir</button></div></div>';
+    }).join(""):'<div class="empty">Nenhum serviço cadastrado.</div>')+"</div>";
+    return html;
+  });
+}
+
+/* ---------- estoque ---------- */
+var prodState={editing:null,showForm:false,filter:"all",search:""};
+function viewEstoque(){
+  return restGet("products",{select:"*",business_id:"eq."+S.biz.id,order:"name.asc"}).then(function(rows){
+    rows=rows||[]; S.cache.products=rows;
+    var shown=rows.filter(function(p){
+      if(prodState.filter!=="all"&&p.kind!==prodState.filter) return false;
+      if(prodState.search&&p.name.toLowerCase().indexOf(prodState.search.toLowerCase())<0) return false;
+      return true;
+    });
+    var html='<div class="row wrap-flex" style="margin-bottom:12px">'+
+      '<input class="input" style="flex:1;min-width:160px" placeholder="Buscar produto…" value="'+esc(prodState.search)+'" data-change="prod-search" aria-label="Buscar produto">'+
+      '<button class="btn btn-gold" data-act="prod-new">＋ Novo produto</button></div>'+
+      '<div class="tabs" style="margin-bottom:12px">'+
+      [["all","Todos"],["resale","Revenda (loja)"],["internal","Uso interno"]].map(function(t){
+        return '<button class="tab'+(prodState.filter===t[0]?" on":"")+'" data-act="prod-filter" data-id="'+t[0]+'">'+t[1]+"</button>";
+      }).join("")+"</div>";
+    if(prodState.showForm||prodState.editing){
+      var e=prodState.editing?rows.find(function(x){return x.id===prodState.editing;}):null;
+      html+='<form data-form="product" class="card" style="margin-bottom:14px"><h3 style="margin-bottom:12px">'+(e?"Editar produto":"Novo produto")+"</h3>"+
+        '<input type="hidden" name="id" value="'+(e?e.id:"")+'">'+
+        '<div class="field"><label class="label">Nome</label><input class="input" name="name" required value="'+esc(e?e.name:"")+'" placeholder="Ex.: Pomada modeladora"></div>'+
+        '<div class="grid grid2"><div class="field"><label class="label">Preço de venda (R$)</label><input class="input" name="price" inputmode="decimal" value="'+(e?moneyInput(e.price_cents):"")+'" placeholder="35,00"></div>'+
+        '<div class="field"><label class="label">Tipo</label><select class="input" name="kind">'+
+          '<option value="resale"'+(e&&e.kind==="resale"?" selected":"")+'>Revenda (aparece na loja)</option>'+
+          '<option value="internal"'+(e&&e.kind==="internal"?" selected":"")+'>Uso interno (não aparece na loja)</option></select></div>'+
+        '<div class="field"><label class="label">Estoque atual</label><input class="input" name="stock" type="number" min="0" value="'+(e?e.stock_qty:10)+'"></div>'+
+        '<div class="field"><label class="label">Avisar quando baixar de</label><input class="input" name="threshold" type="number" min="0" value="'+(e?e.low_stock_threshold:3)+'"></div></div>'+
+        '<div class="field"><label class="label">Descrição (opcional)</label><input class="input" name="description" value="'+esc(e&&e.description||"")+'"></div>'+
+        '<div class="field"><label class="label">Foto — endereço da imagem (opcional)</label><input class="input" name="image_url" value="'+esc(e&&e.image_url||"")+'" placeholder="https://…"></div>'+
+        '<div class="row"><button class="btn btn-gold" type="submit">Salvar</button><button class="btn btn-ghost" type="button" data-act="prod-cancel">Cancelar</button></div></form>';
+    }
+    html+='<div class="card">'+(shown.length?shown.map(function(p){
+      var low=p.stock_qty<=(p.low_stock_threshold||0);
+      return '<div class="listitem">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none">':"")+
+        '<div style="flex:1;min-width:0"><b>'+esc(p.name)+"</b> "+
+        (p.kind==="internal"?'<span class="chip">Uso interno</span>':'<span class="chip gold">Revenda</span>')+" "+
+        (p.active?"":'<span class="chip bad">Inativo</span>')+
+        '<div class="muted small">'+fmt(p.price_cents)+" · mínimo "+(p.low_stock_threshold||0)+"</div></div>"+
+        '<div style="text-align:right"><span class="chip '+(p.stock_qty<=0?"bad":low?"warn":"ok")+'">'+p.stock_qty+" un.</span>"+
+        '<div class="qty" style="margin-top:6px"><button data-act="prod-stock" data-id="'+p.id+'" data-delta="-1" aria-label="Diminuir estoque">−</button><b>'+p.stock_qty+'</b><button data-act="prod-stock" data-id="'+p.id+'" data-delta="1" aria-label="Aumentar estoque">＋</button></div></div>'+
+        '<div class="row wrap-flex"><button class="btn btn-sm" data-act="prod-edit" data-id="'+p.id+'">Editar</button>'+
+        '<button class="btn btn-sm btn-ghost" data-act="prod-toggle" data-id="'+p.id+'" data-active="'+(p.active?"0":"1")+'">'+(p.active?"Desativar":"Ativar")+"</button>"+
+        '<button class="btn btn-sm btn-danger" data-act="prod-delete" data-id="'+p.id+'">Excluir</button></div></div>';
+    }).join(""):'<div class="empty">Nenhum produto aqui.</div>')+"</div>";
+    return html;
+  });
+}
+
+/* ---------- PDV ---------- */
+var pdvState={apptId:null,cart:{},pay:"pix",avulsoServices:{},customerName:""};
+function viewPdv(){
+  var ds=todayStr(), r=dayRange(ds), bizId=S.biz.id;
+  return Promise.all([
+    restGet("appointments",{select:"*,appointment_items(*,service:services(name))",business_id:"eq."+bizId,
+      starts_at:"gte."+r.from,and:"(starts_at.lt."+r.to+")",status:"in.(scheduled,confirmed,in_progress,completed)",order:"starts_at.asc"}),
+    restGet("products",{select:"*",business_id:"eq."+bizId,active:"eq.true",kind:"eq.resale",order:"name.asc"}),
+    restGet("services",{select:"*",business_id:"eq."+bizId,active:"eq.true",order:"name.asc"}),
+    restGet("sales",{select:"*,sale_items(*,product:products(name))",business_id:"eq."+bizId,status:"eq.pending",order:"created_at.desc"})
+  ]).then(function(res){
+    var appts=res[0]||[], prods=res[1]||[], services=res[2]||[], pending=res[3]||[];
+    S.cache.pdv={appts:appts,prods:prods,services:services,pending:pending};
+    var sel=appts.find(function(a){return a.id===pdvState.apptId;})||null;
+    var svcTotal=0, svcLabel="";
+    if(sel){
+      svcTotal=sel.total_cents||0; svcLabel=apptServicesLabel(sel);
+    }else{
+      services.forEach(function(s){ if(pdvState.avulsoServices[s.id]) svcTotal+=s.price_cents||0; });
+    }
+    var prodTotal=0;
+    prods.forEach(function(p){ var q=pdvState.cart[p.id]||0; prodTotal+=q*(p.price_cents||0); });
+    var html="";
+    if(pending.length){
+      html+='<section class="card" style="margin-bottom:14px;border-color:#5a451c"><h3>Pedidos da loja aguardando pagamento ('+pending.length+")</h3>"+
+        pending.map(function(s){
+          var items=(s.sale_items||[]).map(function(i){return i.qty+"× "+((i.product&&i.product.name)||"produto");}).join(", ");
+          var wa=s.customer_phone?waLink(s.customer_phone,"Olá "+(s.customer_name||"")+"! Seu pedido em "+S.biz.name+" ("+fmt(s.total_cents)+") está aguardando pagamento."):null;
+          return '<div class="listitem"><div style="flex:1;min-width:0"><b>'+esc(s.customer_name||"Cliente")+'</b> <span class="chip warn">Pendente</span>'+
+            '<div class="muted small">'+esc(items||"Sem itens")+" · "+fmtDate(s.created_at)+" "+fmtTime(s.created_at)+(s.notes?" · "+esc(s.notes):"")+"</div></div>"+
+            "<b>"+fmt(s.total_cents)+"</b>"+
+            '<div class="row wrap-flex"><button class="btn btn-sm btn-gold" data-act="order-confirm" data-id="'+s.id+'">Confirmar pagamento</button>'+
+            (wa?'<a class="btn btn-sm btn-ghost" target="_blank" rel="noopener" href="'+esc(wa)+'">'+icon("whats",15)+" Cobrar</a>":"")+
+            '<button class="btn btn-sm btn-danger" data-act="order-cancel" data-id="'+s.id+'">Cancelar</button></div></div>';
+        }).join("")+"</section>";
+    }
+    html+='<div class="grid grid-desk2"><section class="card"><h3 style="margin-bottom:10px">1 · Atendimento de hoje</h3>'+
+      '<button class="pick'+(!sel?" on":"")+'" data-act="pdv-appt" data-id="" style="margin-bottom:8px"><span class="box">'+(!sel?"✓":"")+'</span><span style="flex:1"><b>Venda avulsa</b><span class="muted small" style="display:block">Sem agendamento — escolha os serviços abaixo</span></span></button>'+
+      (appts.length?appts.map(function(a){
+        var on=sel&&sel.id===a.id;
+        return '<button class="pick'+(on?" on":"")+'" data-act="pdv-appt" data-id="'+a.id+'" style="margin-bottom:8px"><span class="box">'+(on?"✓":"")+'</span>'+
+          '<span style="flex:1;min-width:0"><b>'+esc(a.client_name||"Cliente")+'</b><span class="muted small" style="display:block">'+
+          fmtTime(a.starts_at)+" · "+esc(apptServicesLabel(a))+"</span></span>"+statusChip(a.status)+"<b>"+fmt(a.total_cents)+"</b></button>";
+      }).join(""):'<p class="muted small">Nenhum atendimento hoje. Use a venda avulsa.</p>');
+    if(!sel){
+      html+='<h3 style="margin:16px 0 10px">Serviços da venda avulsa</h3><div class="grid">'+
+        services.map(function(s){
+          var on=!!pdvState.avulsoServices[s.id];
+          return '<button class="pick'+(on?" on":"")+'" data-act="pdv-svc" data-id="'+s.id+'"><span class="box">'+(on?"✓":"")+'</span><span style="flex:1"><b>'+esc(s.name)+'</b></span><b>'+fmt(s.price_cents)+"</b></button>";
+        }).join("")+"</div>"+
+        '<div class="field" style="margin-top:12px"><label class="label">Nome do cliente (opcional)</label>'+
+        '<input class="input" placeholder="Para a ficha do cliente" value="'+esc(pdvState.customerName)+'" data-change="pdv-customer"></div>';
+    }
+    html+='</section><section class="card"><h3 style="margin-bottom:10px">2 · Produtos</h3>'+
+      (prods.length?prods.map(function(p){
+        var q=pdvState.cart[p.id]||0;
+        return '<div class="listitem"><div style="flex:1;min-width:0"><b>'+esc(p.name)+'</b><div class="muted small">'+fmt(p.price_cents)+" · estoque "+p.stock_qty+"</div></div>"+
+          '<div class="qty"><button data-act="pdv-qty" data-id="'+p.id+'" data-delta="-1" aria-label="Tirar">−</button><b>'+q+'</b><button data-act="pdv-qty" data-id="'+p.id+'" data-delta="1" aria-label="Adicionar">＋</button></div></div>';
+      }).join(""):'<p class="muted small">Nenhum produto de revenda ativo.</p>')+
+      '<h3 style="margin:18px 0 10px">3 · Pagamento</h3><div class="grid grid3">'+
+      [["pix","Pix"],["card","Cartão"],["cash","Dinheiro"]].map(function(p){
+        return '<button class="btn'+(pdvState.pay===p[0]?" btn-gold":"")+'" data-act="pdv-pay" data-id="'+p[0]+'">'+p[1]+"</button>";
+      }).join("")+"</div>"+
+      '<div style="border-top:1px solid var(--hair);margin-top:16px;padding-top:12px">'+
+      '<div class="spread"><span class="muted">Serviços'+(sel?" ("+esc(svcLabel)+")":"")+'</span><b>'+fmt(svcTotal)+"</b></div>"+
+      '<div class="spread"><span class="muted">Produtos</span><b>'+fmt(prodTotal)+"</b></div>"+
+      '<div class="spread" style="font-size:19px;margin-top:6px"><b>Total</b><b class="gold">'+fmt(svcTotal+prodTotal)+"</b></div>"+
+      '<p class="dim small">O total é recalculado do banco na hora de gravar. A venda baixa o estoque'+(sel?" e finaliza o atendimento":"")+".</p>"+
+      '<button class="btn btn-gold btn-block" style="min-height:52px;font-size:16px" data-act="pdv-finish">Finalizar venda · '+fmt(svcTotal+prodTotal)+"</button>"+
+      "</div></section></div>";
+    return html;
+  });
+}
+function finishSale(){
+  var cache=S.cache.pdv||{appts:[],prods:[],services:[]};
+  var sel=cache.appts.find(function(a){return a.id===pdvState.apptId;})||null;
+  var svcIds=sel?(sel.appointment_items||[]).map(function(i){return i.service_id;}).filter(Boolean)
+    :Object.keys(pdvState.avulsoServices).filter(function(id){return pdvState.avulsoServices[id];});
+  var cartIds=Object.keys(pdvState.cart).filter(function(id){return pdvState.cart[id]>0;});
+  if(!svcIds.length&&!cartIds.length){ toast("Escolha ao menos um serviço ou produto.",true); return Promise.resolve(); }
+  var svcPromise=svcIds.length
+    ?restGet("services",{select:"*",id:"in.("+svcIds.join(",")+")",business_id:"eq."+S.biz.id})
+    :Promise.resolve([]);
+  var prodPromise=cartIds.length
+    ?restGet("products",{select:"*",id:"in.("+cartIds.join(",")+")",business_id:"eq."+S.biz.id,active:"eq.true",kind:"eq.resale"})
+    :Promise.resolve([]);
+  return Promise.all([svcPromise,prodPromise]).then(function(res){
+    var freshSvc=res[0]||[], freshProd=res[1]||[];
+    if(freshSvc.length!==svcIds.length) throw new Error("Um serviço não está mais disponível. Atualize o PDV.");
+    if(freshProd.length!==cartIds.length) throw new Error("Um produto não está mais disponível. Atualize o PDV.");
+    var servicesCents=freshSvc.reduce(function(a,s){return a+(s.price_cents||0);},0);
+    var productsCents=0;
+    freshProd.forEach(function(p){
+      var q=pdvState.cart[p.id]||0;
+      if(q>p.stock_qty) throw new Error("Estoque insuficiente de "+p.name+" ("+p.stock_qty+" un.).");
+      productsCents+=q*(p.price_cents||0);
+    });
+    return restInsert("sales",{
+      business_id:S.biz.id,
+      appointment_id:sel?sel.id:null,
+      staff_id:sel?(sel.staff_id||S.user.id):S.user.id,
+      client_id:sel?sel.client_id:null,
+      services_cents:servicesCents,products_cents:productsCents,
+      total_cents:servicesCents+productsCents,
+      payment_method:pdvState.pay,
+      customer_name:sel?(sel.client_name||null):(pdvState.customerName||null),
+      customer_phone:sel?(sel.client_phone||null):null
+    }).then(function(rows){
+      var sale=rows[0];
+      var chain=Promise.resolve();
+      if(freshProd.length){
+        chain=chain.then(function(){
+          return restInsert("sale_items",freshProd.map(function(p){
+            var q=pdvState.cart[p.id];
+            return {sale_id:sale.id,product_id:p.id,qty:q,unit_price_cents:p.price_cents,total_cents:p.price_cents*q};
+          }));
+        }).then(function(){
+          return Promise.all(freshProd.map(function(p){
+            return restPatch("products",{id:"eq."+p.id},{stock_qty:Math.max(0,p.stock_qty-pdvState.cart[p.id])});
+          }));
+        });
+      }
+      if(sel){
+        chain=chain.then(function(){ return restPatch("appointments",{id:"eq."+sel.id},{status:"completed"}); });
+        if(sel.client_id){
+          chain=chain.then(function(){ return addLoyaltyStamp(S.biz.id,sel.client_id); });
+        }
+      }
+      return chain.then(function(){
+        pdvState={apptId:null,cart:{},pay:pdvState.pay,avulsoServices:{},customerName:""};
+        toast("Venda registrada: "+fmt(sale.total_cents)+" no "+(PAY_LABEL[sale.payment_method]||sale.payment_method)+".");
+        route();
+      });
+    });
+  });
+}
+function addLoyaltyStamp(bizId,clientId){
+  return restGet("loyalty_cards",{select:"*",business_id:"eq."+bizId,client_id:"eq."+clientId})
+    .then(function(rows){
+      if(rows&&rows[0]) return restPatch("loyalty_cards",{id:"eq."+rows[0].id},{stamps:(rows[0].stamps||0)+1});
+      return restInsert("loyalty_cards",{business_id:bizId,client_id:clientId,stamps:1});
+    }).catch(function(){});
+}
+function confirmOrder(saleId){
+  return restGet("sales",{select:"*,sale_items(*)",id:"eq."+saleId,business_id:"eq."+S.biz.id}).then(function(rows){
+    var sale=rows&&rows[0];
+    if(!sale) throw new Error("Pedido não encontrado.");
+    if(sale.status!=="pending") throw new Error("Este pedido já foi processado.");
+    var items=sale.sale_items||[];
+    var prodIds=items.map(function(i){return i.product_id;}).filter(Boolean);
+    var prodPromise=prodIds.length?restGet("products",{select:"*",id:"in.("+prodIds.join(",")+")",business_id:"eq."+S.biz.id}):Promise.resolve([]);
+    return prodPromise.then(function(prods){
+      /* Recalcula pelo preço atual do banco antes de confirmar. */
+      var total=0;
+      items.forEach(function(i){
+        var p=(prods||[]).find(function(x){return x.id===i.product_id;});
+        if(!p) throw new Error("Um produto do pedido não existe mais.");
+        if(i.qty>p.stock_qty) throw new Error("Estoque insuficiente de "+p.name+".");
+        total+=p.price_cents*i.qty;
+      });
+      return restPatch("sales",{id:"eq."+saleId},{status:"paid",products_cents:total,total_cents:total+(sale.services_cents||0)})
+        .then(function(){
+          return Promise.all(items.map(function(i){
+            var p=(prods||[]).find(function(x){return x.id===i.product_id;});
+            return restPatch("products",{id:"eq."+p.id},{stock_qty:Math.max(0,p.stock_qty-i.qty)});
+          }));
+        });
+    });
+  });
+}
+
+/* ---------- equipe e comissões ---------- */
+var teamState={from:dateStr(new Date(new Date().getFullYear(),new Date().getMonth(),1)),to:todayStr()};
+function viewEquipe(){
+  var bizId=S.biz.id;
+  var from=new Date(teamState.from+"T00:00:00").toISOString();
+  var toD=new Date(teamState.to+"T00:00:00"); toD.setDate(toD.getDate()+1);
+  return Promise.all([
+    restGet("user_roles",{select:"*",business_id:"eq."+bizId,order:"created_at.asc"}),
+    restGet("sales",{select:"staff_id,services_cents,products_cents,total_cents,status,created_at",business_id:"eq."+bizId,
+      created_at:"gte."+from,and:"(created_at.lt."+toD.toISOString()+")"})
+  ]).then(function(res){
+    var roles=res[0]||[], sales=res[1]||[];
+    S.cache.team={roles:roles,sales:sales};
+    return profilesByIds(roles.map(function(r){return r.user_id;})).then(function(profs){
+      S.cache.team.profs=profs;
+      var byUser={};
+      roles.forEach(function(r){ (byUser[r.user_id]=byUser[r.user_id]||[]).push(r); });
+      var memberIds=Object.keys(byUser);
+      var isAdmin=S.role==="admin";
+      var html="";
+      if(!isAdmin) html+='<div class="alert info" style="margin-bottom:14px">Você está como <b>Equipe</b>. Só o administrador altera cargos e comissões.</div>';
+      html+='<section class="card"><h3 style="margin-bottom:6px">Membros ('+memberIds.length+")</h3>"+
+        '<p class="muted small" style="margin:0 0 8px">Para adicionar alguém: a pessoa cria a conta, agenda pelo link público (vira cliente) e você promove aqui para Equipe ou Administrador.</p>'+
+        memberIds.map(function(uid){
+          var rows=byUser[uid];
+          var prof=profs[uid]||{};
+          var name=prof.full_name||"Sem nome";
+          var chips=rows.map(function(r){
+            return '<span class="chip '+(r.role==="admin"?"gold":r.role==="staff"?"info":"")+'">'+ROLE_LABEL[r.role]+(r.active?"":" (inativo)")+"</span>";
+          }).join(" ");
+          var staffRow=rows.find(function(r){return (r.role==="staff"||r.role==="admin")&&r.active;});
+          var hasStaff=rows.some(function(r){return r.role==="staff"&&r.active;});
+          var hasAdmin=rows.some(function(r){return r.role==="admin"&&r.active;});
+          var actions="";
+          if(isAdmin&&uid!==S.user.id){
+            if(!hasStaff&&!hasAdmin) actions+='<button class="btn btn-sm" data-act="team-promote" data-id="'+uid+'" data-role="staff">Promover a Equipe</button>';
+            if(!hasAdmin) actions+='<button class="btn btn-sm" data-act="team-promote" data-id="'+uid+'" data-role="admin">Promover a Admin</button>';
+            if(hasStaff) actions+='<button class="btn btn-sm btn-danger" data-act="team-demote" data-id="'+uid+'" data-role="staff">Remover da equipe</button>';
+            if(hasAdmin) actions+='<button class="btn btn-sm btn-danger" data-act="team-demote" data-id="'+uid+'" data-role="admin">Remover admin</button>';
+          }
+          var comm="";
+          if(staffRow){
+            comm='<form data-form="commission" class="row wrap-flex" style="margin-top:10px">'+
+              '<input type="hidden" name="role_id" value="'+staffRow.id+'">'+
+              '<label class="small muted">Comissão serviços %<input class="input" name="svc" type="number" min="0" max="100" step="0.5" style="width:92px;margin-top:4px" value="'+(staffRow.service_commission_pct||0)+'" '+(isAdmin?"":"disabled")+"></label>"+
+              '<label class="small muted">Comissão produtos %<input class="input" name="prod" type="number" min="0" max="100" step="0.5" style="width:92px;margin-top:4px" value="'+(staffRow.product_commission_pct||0)+'" '+(isAdmin?"":"disabled")+"></label>"+
+              (isAdmin?'<button class="btn btn-sm btn-gold" type="submit" style="align-self:flex-end">Salvar %</button>':"")+"</form>";
+          }
+          return '<div class="listitem"><div class="avatar">'+(prof.avatar_url?'<img src="'+esc(prof.avatar_url)+'" alt="">':esc(initials(name)))+"</div>"+
+            '<div style="flex:1;min-width:0"><b>'+esc(name)+"</b>"+(uid===S.user.id?' <span class="chip gold">Você</span>':"")+
+            '<div style="margin:4px 0">'+chips+"</div>"+
+            (prof.phone?'<div class="muted small">'+esc(prof.phone)+"</div>":"")+
+            comm+
+            (actions?'<div class="row wrap-flex" style="margin-top:9px">'+actions+"</div>":"")+
+            "</div></div>";
+        }).join("")+"</section>";
+      /* relatório de comissões */
+      var teamRows=roles.filter(function(r){return (r.role==="staff"||r.role==="admin")&&r.active;});
+      var seen={}, report=[];
+      teamRows.forEach(function(r){
+        if(seen[r.user_id]) return; seen[r.user_id]=true;
+        var mine=sales.filter(function(s){return s.staff_id===r.user_id;});
+        var c=commissionFor(mine,r);
+        report.push({name:(profs[r.user_id]&&profs[r.user_id].full_name)||"Profissional",c:c});
+      });
+      var totalComm=report.reduce(function(a,x){return a+x.c.commission_cents;},0);
+      html+='<section class="card" style="margin-top:14px"><h3>Relatório de comissões</h3>'+
+        '<form data-form="commission-period" class="row wrap-flex" style="margin:12px 0">'+
+        '<label class="small muted">De<input class="input" type="date" name="from" value="'+teamState.from+'" style="margin-top:4px"></label>'+
+        '<label class="small muted">Até<input class="input" type="date" name="to" value="'+teamState.to+'" style="margin-top:4px"></label>'+
+        '<button class="btn btn-gold" type="submit" style="align-self:flex-end">Calcular</button></form>'+
+        '<p class="dim small">Usa o percentual atual de cada profissional sobre as vendas pagas do período.</p>'+
+        (report.length?'<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Profissional</th><th class="num">Vendas</th><th class="num">Serviços</th><th class="num">Produtos</th><th class="num">Comissão</th></tr></thead><tbody>'+
+          report.map(function(x){
+            return "<tr><td><b>"+esc(x.name)+'</b><div class="dim small">'+x.c.svcPct+"% serv. · "+x.c.prodPct+"% prod.</div></td>"+
+              '<td class="num">'+x.c.sales+'</td><td class="num">'+fmt(x.c.services_cents)+'</td><td class="num">'+fmt(x.c.products_cents)+
+              '</td><td class="num"><b class="gold">'+fmt(x.c.commission_cents)+"</b></td></tr>";
+          }).join("")+
+          '<tr><td colspan="4"><b>Total de comissões</b></td><td class="num"><b class="gold">'+fmt(totalComm)+"</b></td></tr>"+
+          "</tbody></table></div>":'<div class="empty">Nenhum profissional ativo.</div>')+
+        "</section>";
+      return html;
+    });
+  });
+}
+
+/* ---------- horários e estabelecimento ---------- */
+var DAY_NAMES=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+function viewHorarios(){
+  var biz=S.biz, cfg=loadHours(biz.id);
+  var isAdmin=S.role==="admin";
+  var html='<section class="card"><h3>Links públicos</h3>'+
+    linkRow("Agendamento online",publicLink("b",biz.slug))+
+    linkRow("Loja",publicLink("loja",biz.slug))+
+    '<p class="dim small">O endereço (slug) atual é <b>'+esc(biz.slug)+"</b>.</p></section>";
+  html+='<form data-form="business" class="card" style="margin-top:14px"><h3 style="margin-bottom:12px">Dados do estabelecimento</h3>'+
+    '<div class="field"><label class="label">Nome</label><input class="input" name="name" required value="'+esc(biz.name||"")+'" '+(isAdmin?"":"disabled")+"></div>"+
+    '<div class="grid grid2"><div class="field"><label class="label">WhatsApp</label><input class="input" name="phone" type="tel" value="'+esc(biz.phone||"")+'" '+(isAdmin?"":"disabled")+"></div>"+
+    '<div class="field"><label class="label">Endereço</label><input class="input" name="address" value="'+esc(biz.address||"")+'" '+(isAdmin?"":"disabled")+"></div></div>"+
+    '<div class="field"><label class="label">Descrição</label><textarea class="input" name="description" '+(isAdmin?"":"disabled")+">"+esc(biz.description||"")+"</textarea></div>"+
+    '<div class="grid grid3"><div class="field"><label class="label">Fidelidade: selos p/ prêmio</label><input class="input" name="loyalty_goal" type="number" min="1" value="'+(biz.loyalty_goal||10)+'" '+(isAdmin?"":"disabled")+"></div>"+
+    '<div class="field"><label class="label">Prêmio</label><input class="input" name="loyalty_reward" value="'+esc(biz.loyalty_reward||"")+'" '+(isAdmin?"":"disabled")+"></div>"+
+    '<div class="field"><label class="label">Cancelamento até (horas antes)</label><input class="input" name="cancellation_hours" type="number" min="0" value="'+(biz.cancellation_hours!=null?biz.cancellation_hours:2)+'" '+(isAdmin?"":"disabled")+"></div></div>"+
+    (isAdmin?'<button class="btn btn-gold" type="submit">Salvar dados</button>':'<p class="muted small">Só o administrador altera estes dados.</p>')+
+    "</form>";
+  html+='<form data-form="hours" class="card" style="margin-top:14px"><h3>Horários de funcionamento</h3>'+
+    '<div class="alert info" style="margin:12px 0">Estes horários ficam salvos <b>neste aparelho/navegador</b>, por estabelecimento — ainda não existe tabela de horários no banco. O agendamento público aberto neste mesmo aparelho usa esta grade; em outros aparelhos vale o padrão (seg a sáb, 9h–19h).</div>'+
+    '<div class="field" style="max-width:220px"><label class="label">Intervalo entre horários (min)</label>'+
+    '<select class="input" name="slotMin">'+[15,20,30,40,60].map(function(m){
+      return '<option value="'+m+'"'+(cfg.slotMin===m?" selected":"")+">"+m+" minutos</option>";
+    }).join("")+"</select></div>";
+  for(var d=0;d<7;d++){
+    var day=cfg.days[d]||{open:false,from:"09:00",to:"19:00",pauseFrom:"",pauseTo:""};
+    html+='<div class="switchrow"><div style="min-width:96px"><b>'+DAY_NAMES[d]+'</b></div>'+
+      '<input type="checkbox" class="sw" name="open_'+d+'" '+(day.open?"checked":"")+' aria-label="Aberto '+DAY_NAMES[d]+'">'+
+      '<div class="row wrap-flex" style="flex:1;justify-content:flex-end">'+
+      '<input class="input" type="time" name="from_'+d+'" value="'+esc(day.from)+'" style="width:118px" aria-label="Abre">'+
+      '<span class="dim">às</span><input class="input" type="time" name="to_'+d+'" value="'+esc(day.to)+'" style="width:118px" aria-label="Fecha">'+
+      '<span class="dim small">pausa</span><input class="input" type="time" name="pauseFrom_'+d+'" value="'+esc(day.pauseFrom||"")+'" style="width:118px" aria-label="Pausa início">'+
+      '<span class="dim">–</span><input class="input" type="time" name="pauseTo_'+d+'" value="'+esc(day.pauseTo||"")+'" style="width:118px" aria-label="Pausa fim">'+
+      "</div></div>";
+  }
+  html+='<div class="field" style="margin-top:14px"><label class="label">Folgas / dias fechados (um por linha, AAAA-MM-DD)</label>'+
+    '<textarea class="input" name="closedDates" placeholder="2026-12-25&#10;2027-01-01">'+esc((cfg.closedDates||[]).join("\n"))+"</textarea></div>"+
+    '<button class="btn btn-gold" type="submit">Salvar horários neste aparelho</button></form>';
+  return Promise.resolve(html);
+}
+
+/* ---------- clientes e ficha ---------- */
+var clientState={search:"",selected:null};
+function aggregateClients(appts,sales,profs,loyalty){
+  var map={};
+  function keyOf(clientId,name,phone){
+    if(clientId) return "id:"+clientId;
+    var d=onlyDigits(phone);
+    if(d) return "tel:"+d;
+    return "nome:"+(name||"").toLowerCase();
+  }
+  function ensure(k,clientId,name,phone){
+    if(!map[k]) map[k]={key:k,client_id:clientId||null,name:name||"Cliente",phone:phone||null,appts:[],sales:[],spent:0,last:null,stamps:0};
+    if(name&&map[k].name==="Cliente") map[k].name=name;
+    if(phone&&!map[k].phone) map[k].phone=phone;
+    return map[k];
+  }
+  (appts||[]).forEach(function(a){
+    var c=ensure(keyOf(a.client_id,a.client_name,a.client_phone),a.client_id,a.client_name,a.client_phone);
+    c.appts.push(a);
+    if(!c.last||a.starts_at>c.last) c.last=a.starts_at;
+  });
+  (sales||[]).forEach(function(s){
+    var c=ensure(keyOf(s.client_id,s.customer_name,s.customer_phone),s.client_id,s.customer_name,s.customer_phone);
+    c.sales.push(s);
+    if(isRevenueSale(s)) c.spent+=s.total_cents||0;
+    if(!c.last||s.created_at>c.last) c.last=s.created_at;
+  });
+  Object.keys(map).forEach(function(k){
+    var c=map[k];
+    if(c.client_id&&profs[c.client_id]){
+      if(profs[c.client_id].full_name) c.name=profs[c.client_id].full_name;
+      if(profs[c.client_id].phone) c.phone=profs[c.client_id].phone;
+    }
+    var card=(loyalty||[]).find(function(l){return l.client_id===c.client_id;});
+    c.stamps=card?card.stamps||0:0;
+  });
+  return Object.values(map).sort(function(a,b){return String(b.last||"").localeCompare(String(a.last||""));});
+}
+function viewClientes(){
+  var bizId=S.biz.id;
+  return Promise.all([
+    restGet("appointments",{select:"*,appointment_items(*,service:services(name))",business_id:"eq."+bizId,order:"starts_at.desc",limit:"500"}),
+    restGet("sales",{select:"*",business_id:"eq."+bizId,order:"created_at.desc",limit:"500"}),
+    restGet("loyalty_cards",{select:"*",business_id:"eq."+bizId})
+  ]).then(function(res){
+    var appts=res[0]||[], sales=res[1]||[], loyalty=res[2]||[];
+    var ids=[...new Set(appts.concat(sales).map(function(x){return x.client_id;}).filter(Boolean))];
+    return profilesByIds(ids).then(function(profs){
+      var clients=aggregateClients(appts,sales,profs,loyalty);
+      S.cache.clients=clients;
+      if(clientState.selected){
+        var sel=clients.find(function(c){return c.key===clientState.selected;});
+        if(sel) return clientDetailHtml(sel);
+        clientState.selected=null;
+      }
+      var shown=clients.filter(function(c){
+        if(!clientState.search) return true;
+        var q=clientState.search.toLowerCase();
+        return c.name.toLowerCase().indexOf(q)>=0||onlyDigits(c.phone).indexOf(onlyDigits(q))>=0;
+      });
+      return '<input class="input" placeholder="Buscar por nome ou telefone…" value="'+esc(clientState.search)+'" data-change="client-search" aria-label="Buscar cliente" style="margin-bottom:14px">'+
+        '<div class="card">'+(shown.length?shown.map(function(c){
+          var done=c.appts.filter(function(a){return a.status==="completed";}).length;
+          return '<button class="listitem" data-act="client-open" data-id="'+esc(c.key)+'" style="width:100%;background:none;border:0;border-bottom:1px solid var(--hair);color:var(--txt);text-align:left;cursor:pointer">'+
+            '<span class="avatar">'+esc(initials(c.name))+'</span>'+
+            '<span style="flex:1;min-width:0"><b>'+esc(c.name)+'</b><span class="muted small" style="display:block">'+
+            (c.phone?esc(c.phone)+" · ":"")+done+" atendimento(s) · "+c.sales.length+" compra(s)"+(c.last?" · última visita "+fmtDate(c.last):"")+"</span></span>"+
+            '<span style="text-align:right"><b>'+fmt(c.spent)+'</b><span class="dim small" style="display:block">gasto total</span></span></button>';
+        }).join(""):'<div class="empty">Nenhum cliente ainda. Eles aparecem aqui ao agendar ou comprar.</div>')+"</div>";
+    });
+  });
+}
+function clientDetailHtml(c){
+  var wa=c.phone?waLink(c.phone,"Olá "+c.name+"! Aqui é da "+S.biz.name+"."):null;
+  var goal=S.biz.loyalty_goal||10;
+  var html='<button class="btn btn-ghost btn-sm" data-act="client-back" style="margin-bottom:12px">← Todos os clientes</button>'+
+    '<section class="card"><div class="row"><div class="avatar" style="width:56px;height:56px;font-size:20px">'+esc(initials(c.name))+"</div>"+
+    '<div style="flex:1"><h2>'+esc(c.name)+'</h2><div class="muted small">'+esc(c.phone||"Sem telefone")+
+    (c.last?" · última visita "+fmtDate(c.last):"")+"</div></div>"+
+    (wa?'<a class="btn btn-gold" target="_blank" rel="noopener" href="'+esc(wa)+'">'+icon("whats",17)+" WhatsApp</a>":"")+"</div>"+
+    '<div class="grid grid3" style="margin-top:16px">'+
+    statCard("Gasto total",fmt(c.spent),"")+
+    statCard("Atendimentos",String(c.appts.filter(function(a){return a.status==="completed";}).length),c.appts.length+" agendado(s)")+
+    statCard("Fidelidade",c.stamps+" / "+goal,"selos")+"</div></section>";
+  html+='<div class="grid grid-desk2" style="margin-top:14px"><section class="card"><h3>Histórico de agendamentos</h3>'+
+    (c.appts.length?c.appts.slice(0,20).map(function(a){
+      return '<div class="listitem"><div style="flex:1"><b>'+esc(apptServicesLabel(a))+'</b><div class="muted small">'+
+        fmtDate(a.starts_at)+" às "+fmtTime(a.starts_at)+"</div></div>"+statusChip(a.status)+"<b>"+fmt(a.total_cents)+"</b></div>";
+    }).join(""):'<div class="empty">Sem agendamentos.</div>')+"</section>"+
+    '<section class="card"><h3>Histórico de vendas</h3>'+
+    (c.sales.length?c.sales.slice(0,20).map(function(s){
+      return '<div class="listitem"><div style="flex:1"><b>'+fmt(s.total_cents)+'</b><div class="muted small">'+
+        fmtDate(s.created_at)+" · "+esc(PAY_LABEL[s.payment_method]||s.payment_method||"")+
+        " · serviços "+fmt(s.services_cents)+" · produtos "+fmt(s.products_cents)+"</div></div>"+statusChip(s.status||"paid")+"</div>";
+    }).join(""):'<div class="empty">Sem vendas.</div>')+"</section></div>";
+  return html;
+}
+
+/* ---------- financeiro e relatórios ---------- */
+var finState={preset:"mes",from:null,to:null};
+function periodRange(){
+  var now=new Date(), from,to=todayStr();
+  if(finState.preset==="hoje") from=todayStr();
+  else if(finState.preset==="7d") from=addDaysStr(todayStr(),-6);
+  else if(finState.preset==="30d") from=addDaysStr(todayStr(),-29);
+  else if(finState.preset==="custom"&&finState.from&&finState.to){ from=finState.from; to=finState.to; }
+  else from=dateStr(new Date(now.getFullYear(),now.getMonth(),1));
+  var toD=new Date(to+"T00:00:00"); toD.setDate(toD.getDate()+1);
+  return {fromDs:from,toDs:to,fromIso:new Date(from+"T00:00:00").toISOString(),toIso:toD.toISOString()};
+}
+function periodTabs(){
+  return '<div class="tabs" style="margin-bottom:14px">'+
+    [["hoje","Hoje"],["7d","7 dias"],["mes","Este mês"],["30d","30 dias"]].map(function(t){
+      return '<button class="tab'+(finState.preset===t[0]?" on":"")+'" data-act="fin-preset" data-id="'+t[0]+'">'+t[1]+"</button>";
+    }).join("")+"</div>";
+}
+function fetchPeriodData(){
+  var p=periodRange(), bizId=S.biz.id;
+  return Promise.all([
+    restGet("sales",{select:"*",business_id:"eq."+bizId,created_at:"gte."+p.fromIso,and:"(created_at.lt."+p.toIso+")",order:"created_at.asc"}),
+    restGet("appointments",{select:"*,appointment_items(*,service:services(name))",business_id:"eq."+bizId,starts_at:"gte."+p.fromIso,and:"(starts_at.lt."+p.toIso+")",order:"starts_at.asc"})
+  ]).then(function(res){ return {p:p,sales:res[0]||[],appts:res[1]||[]}; });
+}
+function barRow(label,value,max,display){
+  var pct=max>0?Math.max(2,Math.round(value/max*100)):0;
+  return '<div class="bar-row"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(label)+
+    '</span><span class="bar-track"><span class="bar-fill" style="display:block;width:'+pct+'%"></span></span>'+
+    '<span class="num"><b>'+esc(display)+"</b></span></div>";
+}
+function viewFinanceiro(){
+  return fetchPeriodData().then(function(d){
+    var paid=d.sales.filter(isRevenueSale);
+    var pending=d.sales.filter(function(s){return s.status==="pending";});
+    var revenue=paid.reduce(function(a,s){return a+(s.total_cents||0);},0);
+    var svc=paid.reduce(function(a,s){return a+(s.services_cents||0);},0);
+    var prod=paid.reduce(function(a,s){return a+(s.products_cents||0);},0);
+    var ticket=paid.length?Math.round(revenue/paid.length):0;
+    var byPay={pix:0,card:0,cash:0};
+    paid.forEach(function(s){ if(byPay[s.payment_method]!=null) byPay[s.payment_method]+=s.total_cents||0; });
+    var maxPay=Math.max(byPay.pix,byPay.card,byPay.cash,1);
+    var byDay={};
+    paid.forEach(function(s){ var ds=dateStr(new Date(s.created_at)); byDay[ds]=(byDay[ds]||0)+(s.total_cents||0); });
+    var days=Object.keys(byDay).sort();
+    var maxDay=Math.max.apply(null,days.map(function(k){return byDay[k];}).concat([1]));
+    var html=periodTabs()+
+      '<p class="muted" style="margin:0 0 14px">'+fmtDate(d.p.fromDs)+" a "+fmtDate(d.p.toDs)+"</p>"+
+      '<div class="grid grid2 grid-desk4">'+
+      statCard("Receita",fmt(revenue),paid.length+" venda(s) paga(s)")+
+      statCard("Ticket médio",fmt(ticket),"por venda")+
+      statCard("Serviços",fmt(svc),revenue?Math.round(svc/revenue*100)+"% da receita":"")+
+      statCard("Produtos",fmt(prod),revenue?Math.round(prod/revenue*100)+"% da receita":"")+
+      "</div>";
+    if(pending.length){
+      html+='<div class="alert" style="margin-top:14px"><b>'+pending.length+" pedido(s) pendente(s)</b> somando "+
+        fmt(pending.reduce(function(a,s){return a+(s.total_cents||0);},0))+" — não entram na receita até confirmar no PDV.</div>";
+    }
+    html+='<div class="grid grid-desk2" style="margin-top:14px">'+
+      '<section class="card"><h3 style="margin-bottom:10px">Por forma de pagamento</h3>'+
+      barRow("Pix",byPay.pix,maxPay,fmt(byPay.pix))+
+      barRow("Cartão",byPay.card,maxPay,fmt(byPay.card))+
+      barRow("Dinheiro",byPay.cash,maxPay,fmt(byPay.cash))+"</section>"+
+      '<section class="card"><h3>Receita por dia</h3>'+
+      (days.length?'<div class="cols">'+days.slice(-31).map(function(ds){
+        var h=Math.max(3,Math.round(byDay[ds]/maxDay*100));
+        return '<div class="col" title="'+esc(fmtDate(ds)+": "+fmt(byDay[ds]))+'"><span class="dim" style="font-size:10px">'+
+          (days.length<=14?esc(fmt(byDay[ds]).replace("R$","").trim()):"")+'</span><div class="fill" style="height:'+h+'%"></div><span class="lab">'+
+          ds.slice(8,10)+"/"+ds.slice(5,7)+"</span></div>";
+      }).join("")+"</div>":'<div class="empty">Sem vendas pagas no período.</div>')+"</section></div>";
+    return html;
+  });
+}
+function viewRelatorios(){
+  return fetchPeriodData().then(function(d){
+    var bizId=S.biz.id;
+    var saleIds=d.sales.filter(isRevenueSale).map(function(s){return s.id;});
+    var itemsPromise=saleIds.length
+      ?restGet("sale_items",{select:"qty,total_cents,product:products(name)",sale_id:"in.("+saleIds.slice(0,300).join(",")+")"}).catch(function(){return[];})
+      :Promise.resolve([]);
+    return itemsPromise.then(function(saleItems){
+      var svcCount={};
+      d.appts.filter(function(a){return a.status!=="cancelled";}).forEach(function(a){
+        (a.appointment_items||[]).forEach(function(i){
+          var nm=(i.service&&i.service.name)||"Serviço";
+          svcCount[nm]=svcCount[nm]||{n:0,total:0};
+          svcCount[nm].n++; svcCount[nm].total+=i.price_cents||0;
+        });
+      });
+      var topSvc=Object.keys(svcCount).map(function(k){return {name:k,n:svcCount[k].n,total:svcCount[k].total};})
+        .sort(function(a,b){return b.n-a.n;}).slice(0,8);
+      var prodCount={};
+      (saleItems||[]).forEach(function(i){
+        var nm=(i.product&&i.product.name)||"Produto";
+        prodCount[nm]=prodCount[nm]||{n:0,total:0};
+        prodCount[nm].n+=i.qty||0; prodCount[nm].total+=i.total_cents||0;
+      });
+      var topProd=Object.keys(prodCount).map(function(k){return {name:k,n:prodCount[k].n,total:prodCount[k].total};})
+        .sort(function(a,b){return b.n-a.n;}).slice(0,8);
+      var byStatus={};
+      d.appts.forEach(function(a){ byStatus[a.status]=(byStatus[a.status]||0)+1; });
+      var byHour={};
+      d.appts.filter(function(a){return a.status!=="cancelled";}).forEach(function(a){
+        var h=new Date(a.starts_at).getHours(); byHour[h]=(byHour[h]||0)+1;
+      });
+      var hours=Object.keys(byHour).map(Number).sort(function(a,b){return a-b;});
+      var maxHour=Math.max.apply(null,hours.map(function(h){return byHour[h];}).concat([1]));
+      var maxSvc=Math.max.apply(null,topSvc.map(function(x){return x.n;}).concat([1]));
+      var maxProd=Math.max.apply(null,topProd.map(function(x){return x.n;}).concat([1]));
+      var maxStatus=Math.max.apply(null,Object.values(byStatus).concat([1]));
+      return periodTabs()+
+      '<p class="muted" style="margin:0 0 14px">'+fmtDate(d.p.fromDs)+" a "+fmtDate(d.p.toDs)+" · "+d.appts.length+" agendamento(s)</p>"+
+      '<div class="grid grid-desk2">'+
+      '<section class="card"><h3 style="margin-bottom:10px">Serviços mais pedidos</h3>'+
+        (topSvc.length?topSvc.map(function(x){return barRow(x.name,x.n,maxSvc,x.n+"× · "+fmt(x.total));}).join(""):'<div class="empty">Sem dados no período.</div>')+"</section>"+
+      '<section class="card"><h3 style="margin-bottom:10px">Produtos mais vendidos</h3>'+
+        (topProd.length?topProd.map(function(x){return barRow(x.name,x.n,maxProd,x.n+" un. · "+fmt(x.total));}).join(""):'<div class="empty">Sem vendas de produto no período.</div>')+"</section>"+
+      '<section class="card"><h3 style="margin-bottom:10px">Agendamentos por status</h3>'+
+        (Object.keys(byStatus).length?Object.keys(byStatus).map(function(st){
+          return barRow(STATUS_LABEL[st]||st,byStatus[st],maxStatus,String(byStatus[st]));
+        }).join(""):'<div class="empty">Sem agendamentos no período.</div>')+"</section>"+
+      '<section class="card"><h3>Horários de pico</h3>'+
+        (hours.length?'<div class="cols">'+hours.map(function(h){
+          var pct=Math.max(3,Math.round(byHour[h]/maxHour*100));
+          return '<div class="col" title="'+h+'h: '+byHour[h]+'"><span class="dim" style="font-size:10px">'+byHour[h]+'</span><div class="fill" style="height:'+pct+'%"></div><span class="lab">'+h+"h</span></div>";
+        }).join("")+"</div>":'<div class="empty">Sem agendamentos no período.</div>')+"</section>"+
+      "</div>";
+    });
+  });
+}
+
+/* ---------- lista de espera ---------- */
+function viewEspera(){
+  return restGet("waitlist",{select:"*",business_id:"eq."+S.biz.id,order:"created_at.desc"}).then(function(rows){
+    rows=rows||[];
+    return profilesByIds(rows.map(function(r){return r.client_id;})).then(function(profs){
+      S.cache.waitlist={rows:rows,profs:profs};
+      return '<p class="muted" style="margin:0 0 14px">Quando abrir um horário, avise com um toque — a mensagem já vai pronta com o link de agendamento.</p>'+
+      '<div class="card">'+(rows.length?rows.map(function(w){
+        var prof=profs[w.client_id]||{};
+        var name=prof.full_name||"Cliente";
+        return '<div class="listitem"><div class="avatar">'+esc(initials(name))+"</div>"+
+          '<div style="flex:1;min-width:0"><b>'+esc(name)+"</b> "+(w.notified?'<span class="chip ok">Avisado</span>':'<span class="chip warn">Aguardando</span>')+
+          '<div class="muted small">Quer: '+fmtDate(w.desired_date)+(w.notes?" · "+esc(w.notes):"")+
+          (prof.phone?" · "+esc(prof.phone):" · sem telefone")+"</div></div>"+
+          '<div class="row wrap-flex"><button class="btn btn-sm btn-gold" data-act="wait-notify" data-id="'+w.id+'">'+icon("whats",15)+" Avisar</button>"+
+          '<button class="btn btn-sm btn-danger" data-act="wait-delete" data-id="'+w.id+'">Remover</button></div></div>';
+      }).join(""):'<div class="empty">Ninguém na lista de espera.</div>')+"</div>";
+    });
+  });
+}
+
+/* ---------- fidelidade (admin) ---------- */
+function viewFidelidadeAdmin(){
+  return restGet("loyalty_cards",{select:"*",business_id:"eq."+S.biz.id,order:"stamps.desc"}).then(function(rows){
+    rows=rows||[];
+    return profilesByIds(rows.map(function(r){return r.client_id;})).then(function(profs){
+      var goal=S.biz.loyalty_goal||10, reward=S.biz.loyalty_reward||"Um corte grátis";
+      return '<p class="muted" style="margin:0 0 14px">A cada atendimento finalizado no PDV o cliente ganha 1 selo. Com <b>'+goal+' selos</b>: '+esc(reward)+".</p>"+
+      '<div class="card">'+(rows.length?rows.map(function(c){
+        var prof=profs[c.client_id]||{};
+        var name=prof.full_name||"Cliente";
+        var stamps="";
+        for(var i=0;i<goal;i++) stamps+='<span class="stamp'+(i<(c.stamps||0)?" on":"")+'">'+(i<(c.stamps||0)?"✂":"·")+"</span>";
+        return '<div class="listitem"><div class="avatar">'+esc(initials(name))+"</div>"+
+          '<div style="flex:1;min-width:0"><b>'+esc(name)+"</b> "+((c.stamps||0)>=goal?'<span class="chip gold">Prêmio disponível</span>':"")+
+          '<div class="stamps">'+stamps+"</div>"+
+          '<div class="row wrap-flex"><button class="btn btn-sm" data-act="loyalty-delta" data-id="'+c.id+'" data-delta="1">＋ Selo</button>'+
+          '<button class="btn btn-sm btn-ghost" data-act="loyalty-delta" data-id="'+c.id+'" data-delta="-1">− Selo</button>'+
+          ((c.stamps||0)>=goal?'<button class="btn btn-sm btn-gold" data-act="loyalty-redeem" data-id="'+c.id+'">Resgatar prêmio</button>':"")+
+          "</div></div></div>";
+      }).join(""):'<div class="empty">Nenhum cartão fidelidade ainda.</div>')+"</div>";
+    });
+  });
+}
+
+/* ---------- portal do cliente ---------- */
+function viewClientPortal(stale){
+  app('<div class="wrap" style="max-width:820px"><div class="empty"><div class="spin"></div><p>Carregando seus agendamentos…</p></div></div>');
+  Promise.all([
+    restGet("appointments",{select:"*,business:businesses(name,slug,cancellation_hours,phone),appointment_items(*,service:services(name,duration_min))",client_id:"eq."+S.user.id,order:"starts_at.desc"}),
+    restGet("loyalty_cards",{select:"*,business:businesses(name,slug,loyalty_goal,loyalty_reward)",client_id:"eq."+S.user.id})
+  ]).then(function(res){
+    if(stale&&stale()) return;
+    var appts=res[0]||[], cards=res[1]||[];
+    S.cache.myAppts=appts;
+    var now=Date.now();
+    var upcoming=appts.filter(function(a){return new Date(a.starts_at).getTime()>now&&a.status!=="cancelled";});
+    var past=appts.filter(function(a){return new Date(a.starts_at).getTime()<=now||a.status==="cancelled";});
+    function apptCard(a,canCancel){
+      var biz=a.business||{};
+      var hours=biz.cancellation_hours!=null?biz.cancellation_hours:2;
+      var canNow=canCancel&&(new Date(a.starts_at).getTime()-now)>hours*3600000;
+      return '<div class="card" style="margin-bottom:12px"><div class="spread"><div><b>'+esc(biz.name||"Barbearia")+"</b> "+statusChip(a.status)+
+        '<div class="muted small">'+fmtDateFull(a.starts_at)+" às "+fmtTime(a.starts_at)+" · "+esc(apptServicesLabel(a))+"</div></div>"+
+        "<b>"+fmt(a.total_cents)+"</b></div>"+
+        (canCancel?'<div class="row wrap-flex" style="margin-top:11px">'+
+          (biz.slug?'<a class="btn btn-sm" href="#/b/'+esc(biz.slug)+'">Agendar de novo</a>':"")+
+          (canNow?'<button class="btn btn-sm btn-danger" data-act="my-cancel" data-id="'+a.id+'">Cancelar agendamento</button>'
+            :'<span class="dim small">Cancelamento online até '+hours+'h antes. Fale com a barbearia.</span>')+"</div>":"")+
+        "</div>";
+    }
+    var html='<header class="topbar" style="margin:-18px -16px 18px"><div class="topbar-in" style="margin:0;max-width:none">'+
+      '<div><div class="eyebrow">Portal do cliente</div><h2>Meus agendamentos</h2></div>'+
+      '<button class="btn btn-sm btn-ghost" data-act="logout">'+icon("sair",15)+" Sair</button></div></header>";
+    html+='<p class="muted">Olá, <b style="color:var(--txt)">'+esc((S.profile&&S.profile.full_name)||S.user.email)+"</b>.</p>";
+    if(isStaffOrAdmin()){
+      html+='<div class="alert info" style="margin-bottom:14px">Você também é '+esc(ROLE_LABEL[S.role])+' de <b>'+esc(S.biz.name)+'</b>. <a href="#/app/painel">Abrir o painel da barbearia →</a></div>';
+    }
+    html+="<h3 style='margin:18px 0 10px'>Próximos</h3>"+
+      (upcoming.length?upcoming.map(function(a){return apptCard(a,true);}).join("")
+        :'<div class="card empty">Nenhum agendamento futuro.<br><span class="small">Use o link de agendamento da sua barbearia para marcar.</span></div>');
+    if(cards.length){
+      html+="<h3 style='margin:22px 0 10px'>Cartão fidelidade</h3>"+cards.map(function(c){
+        var biz=c.business||{}, goal=biz.loyalty_goal||10;
+        var stamps="";
+        for(var i=0;i<goal;i++) stamps+='<span class="stamp'+(i<(c.stamps||0)?" on":"")+'">'+(i<(c.stamps||0)?"✂":"·")+"</span>";
+        return '<div class="card" style="margin-bottom:12px"><div class="spread"><b>'+esc(biz.name||"Barbearia")+"</b>"+
+          '<span class="chip gold">'+(c.stamps||0)+" / "+goal+" selos</span></div>"+
+          '<div class="stamps">'+stamps+"</div>"+
+          '<p class="muted small" style="margin:0">'+((c.stamps||0)>=goal?"Você já pode resgatar: <b>"+esc(biz.loyalty_reward||"prêmio")+"</b>"
+            :"Faltam "+(goal-(c.stamps||0))+" selo(s) para: "+esc(biz.loyalty_reward||"prêmio"))+"</p></div>";
+      }).join("");
+    }
+    if(past.length){
+      html+="<h3 style='margin:22px 0 10px'>Histórico</h3>"+past.slice(0,15).map(function(a){return apptCard(a,false);}).join("");
+    }
+    html+='<details class="card" style="margin-top:18px"><summary>Meus dados</summary>'+
+      '<form data-form="profile" style="margin-top:14px">'+
+      '<div class="field"><label class="label">Nome</label><input class="input" name="full_name" value="'+esc(S.profile&&S.profile.full_name||"")+'"></div>'+
+      '<div class="field"><label class="label">WhatsApp</label><input class="input" name="phone" type="tel" value="'+esc(S.profile&&S.profile.phone||"")+'" placeholder="(44) 99999-9999"></div>'+
+      '<div class="field"><label class="label">E-mail</label><input class="input" value="'+esc(S.user.email)+'" disabled></div>'+
+      '<button class="btn btn-gold" type="submit">Salvar</button></form></details>'+
+      '<div class="card" style="margin-top:14px"><b>Tem uma barbearia?</b><p class="muted small">Crie seu estabelecimento e receba agendamentos pelo seu link.</p>'+
+      '<a class="btn btn-gold" href="#/criar">Criar minha barbearia</a></div>'+
+      '<div class="card" style="margin-top:14px"><div class="spread"><div><b>Atualizações</b>'+
+      '<div class="muted small">Versão v'+VERSION+(S.updateInfo&&isNewerVersion(S.updateInfo)?" — há uma versão nova!":"")+"</div></div>"+
+      '<button class="btn btn-sm btn-gold" data-act="update-check">'+icon("download",15)+" Verificar</button></div></div>"+
+      '<p class="footer-note">Bancada v'+VERSION+"</p>";
+    app('<div class="wrap" style="max-width:820px">'+html+"</div>");
+  }).catch(function(e){
+    if(stale&&stale()) return;
+    app(errHtml(e.message,"#/meus"));
+  });
+}
+
+/* ---------- páginas públicas ---------- */
+function fetchBusinessBySlug(slug){
+  return restGet("businesses",{select:"id,slug,name,phone,address,description,logo_url,loyalty_goal,loyalty_reward,cancellation_hours",slug:"eq."+slug})
+    .then(function(rows){ return rows&&rows[0]||null; });
+}
+function publicHeader(biz,subtitle){
+  return '<header style="border-bottom:1px solid var(--hair);background:var(--panel)"><div class="wrap" style="max-width:820px;padding-top:22px;padding-bottom:22px">'+
+    '<div class="row"><div class="avatar" style="width:58px;height:58px;font-size:21px">'+
+    (biz.logo_url?'<img src="'+esc(biz.logo_url)+'" alt="">':esc(initials(biz.name)))+"</div>"+
+    '<div style="flex:1;min-width:0"><div class="eyebrow">'+esc(subtitle)+"</div><h1 style='font-size:27px'>"+esc(biz.name)+"</h1>"+
+    (biz.description?'<div class="muted small">'+esc(biz.description)+"</div>":"")+
+    (biz.address?'<div class="dim small">'+esc(biz.address)+"</div>":"")+"</div></div></div></header>";
+}
+var bookState={slug:null,biz:null,services:[],team:[],profs:{},picked:{},staff:"any",date:todayStr(),slot:null,occupied:[],done:null};
+function viewPublicBook(slug,stale){
+  app(loadingHtml("Abrindo a agenda…"));
+  fetchBusinessBySlug(slug).then(function(biz){
+    if(stale&&stale()) return;
+    if(!biz){ app(errHtml("Barbearia não encontrada. Confira o link.","#/")); return; }
+    if(bookState.slug!==slug){ bookState={slug:slug,biz:biz,services:[],team:[],profs:{},picked:{},staff:"any",date:todayStr(),slot:null,occupied:[],done:null}; }
+    bookState.biz=biz;
+    return Promise.all([
+      restGet("services",{select:"*",business_id:"eq."+biz.id,active:"eq.true",order:"name.asc"}),
+      S.user?restGet("user_roles",{select:"user_id,role",business_id:"eq."+biz.id,role:"in.(admin,staff)",active:"eq.true"}).catch(function(){return[];}):Promise.resolve([])
+    ]).then(function(res){
+      bookState.services=res[0]||[]; bookState.team=res[1]||[];
+      return profilesByIds(bookState.team.map(function(t){return t.user_id;})).then(function(profs){
+        bookState.profs=profs;
+        return loadBookOccupied().then(function(){ if(!(stale&&stale())) renderPublicBook(); });
+      });
+    });
+  }).catch(function(e){ if(!(stale&&stale())) app(errHtml(e.message,"#/b/"+slug)); });
+}
+function loadBookOccupied(){
+  var r=dayRange(bookState.date);
+  return restGet("appointments",{select:"starts_at,ends_at,staff_id,status",business_id:"eq."+bookState.biz.id,
+    starts_at:"gte."+r.from,and:"(starts_at.lt."+r.to+")"})
+    .then(function(rows){ bookState.occupied=rows||[]; })
+    .catch(function(){ bookState.occupied=[]; });
+}
+function pickedServices(){
+  return bookState.services.filter(function(s){return bookState.picked[s.id];});
+}
+function renderPublicBook(){
+  var biz=bookState.biz, picked=pickedServices();
+  var duration=picked.reduce(function(a,s){return a+(s.duration_min||30);},0);
+  var total=picked.reduce(function(a,s){return a+(s.price_cents||0);},0);
+  var cfg=loadHours(biz.id);
+  var slots=duration?genSlots(bookState.date,duration,cfg,bookState.occupied,bookState.staff==="any"?null:bookState.staff):[];
+  var freeSlots=slots.filter(function(s){return s.free;});
+  var html=publicHeader(biz,"Agendamento online")+'<main class="wrap" style="max-width:820px">';
+  if(bookState.done){
+    html+='<div class="card" style="text-align:center;padding:30px 20px"><div class="gold">'+icon("fidelidade",40)+"</div>"+
+      "<h2 style='margin:10px 0'>"+esc(bookState.done.title)+"</h2><p class='muted'>"+esc(bookState.done.msg)+"</p>"+
+      '<div class="row wrap-flex" style="justify-content:center;margin-top:16px">'+
+      (S.user?'<a class="btn btn-gold" href="#/meus">Ver meus agendamentos</a>':"")+
+      '<a class="btn" href="#/loja/'+esc(biz.slug)+'">Ver a loja</a>'+
+      '<button class="btn btn-ghost" data-act="book-again">Agendar outro horário</button></div></div>';
+    app(html+"</main>"); return;
+  }
+  html+="<h3 style='margin:6px 0 10px'>1 · Escolha os serviços</h3><div class='grid'>"+
+    (bookState.services.length?bookState.services.map(function(s){
+      var on=!!bookState.picked[s.id];
+      return '<button class="pick'+(on?" on":"")+'" data-act="book-svc" data-id="'+s.id+'"><span class="box">'+(on?"✓":"")+'</span>'+
+        '<span style="flex:1;min-width:0"><b>'+esc(s.name)+'</b><span class="muted small" style="display:block">'+s.duration_min+" min"+(s.description?" · "+esc(s.description):"")+"</span></span><b>"+fmt(s.price_cents)+"</b></button>";
+    }).join(""):'<div class="card empty">Nenhum serviço disponível no momento.</div>')+"</div>";
+  if(bookState.team.length){
+    html+="<h3 style='margin:22px 0 10px'>2 · Profissional</h3><div class='tabs'>"+
+      '<button class="tab'+(bookState.staff==="any"?" on":"")+'" data-act="book-staff" data-id="any">Primeiro disponível</button>'+
+      bookState.team.map(function(t){
+        var nm=(bookState.profs[t.user_id]&&bookState.profs[t.user_id].full_name)||"Profissional";
+        return '<button class="tab'+(bookState.staff===t.user_id?" on":"")+'" data-act="book-staff" data-id="'+t.user_id+'">'+esc(nm)+"</button>";
+      }).join("")+"</div>";
+  }
+  html+="<h3 style='margin:22px 0 10px'>"+(bookState.team.length?"3":"2")+" · Dia e horário</h3>"+
+    '<input class="input" type="date" style="max-width:230px;margin-bottom:12px" value="'+bookState.date+'" min="'+todayStr()+'" data-change="book-date" aria-label="Dia">';
+  if(!duration){
+    html+='<p class="muted">Escolha um serviço para ver os horários.</p>';
+  }else if(!slots.length){
+    html+='<div class="alert">Fechado neste dia. Escolha outra data.</div>';
+  }else if(!freeSlots.length){
+    html+='<div class="alert"><b>Sem horários livres neste dia.</b><br>Entre na lista de espera que avisamos quando abrir.</div>'+
+      '<form data-form="waitlist-join" class="card" style="margin-top:12px">'+
+      (S.user?"":'<div class="grid grid2"><div class="field"><label class="label">Seu nome</label><input class="input" name="name" required></div>'+
+        '<div class="field"><label class="label">WhatsApp</label><input class="input" name="phone" type="tel" required></div></div>')+
+      '<button class="btn btn-gold btn-block" type="submit">Entrar na lista de espera</button></form>';
+  }else{
+    html+='<div class="slots">'+slots.map(function(s){
+      return '<button class="slot'+(bookState.slot===s.iso?" on":"")+'" data-act="book-slot" data-id="'+s.iso+'" '+(s.free?"":"disabled")+">"+s.label+"</button>";
+    }).join("")+"</div>"+
+    (S.user?"":'<p class="dim small" style="margin-top:9px">Horários sujeitos à confirmação da barbearia.</p>');
+  }
+  html+="<h3 style='margin:24px 0 10px'>"+(bookState.team.length?"4":"3")+" · Seus dados</h3>"+
+    '<form data-form="book-confirm" class="card">'+
+    '<div class="grid grid2"><div class="field"><label class="label">Nome</label><input class="input" name="name" required value="'+esc(S.profile&&S.profile.full_name||"")+'" placeholder="Seu nome"></div>'+
+    '<div class="field"><label class="label">WhatsApp</label><input class="input" name="phone" type="tel" required value="'+esc(S.profile&&S.profile.phone||"")+'" placeholder="(44) 99999-9999"></div></div>'+
+    '<div class="spread" style="margin:6px 0 14px"><span class="muted">'+(picked.length?esc(picked.map(function(s){return s.name;}).join(" + "))+" · "+duration+" min":"Nenhum serviço escolhido")+
+    (bookState.slot?"<br>"+fmtDate(bookState.slot)+" às "+fmtTime(bookState.slot):"")+'</span><b style="font-size:20px" class="gold">'+fmt(total)+"</b></div>"+
+    '<button class="btn btn-gold btn-block" type="submit" style="min-height:52px;font-size:16px" '+(picked.length&&bookState.slot?"":"disabled")+">Confirmar agendamento</button>"+
+    (S.user?'<p class="dim small" style="text-align:center;margin:11px 0 0">Agendando como '+esc(S.user.email)+' · <a href="#/meus">meus agendamentos</a></p>'
+      :'<p class="dim small" style="text-align:center;margin:11px 0 0">Sem conta, o pedido vai pelo WhatsApp da barbearia. <a href="#/cadastro" data-act="book-signup">Criar conta</a> para agendar direto no sistema e ganhar selos de fidelidade.</p>')+
+    "</form>"+
+    '<p style="text-align:center;margin-top:18px"><a href="#/loja/'+esc(biz.slug)+'">Ver produtos da loja →</a></p>'+
+    '<p class="footer-note">Bancada v'+VERSION+"</p></main>";
+  app(html);
+}
+function confirmPublicBooking(form){
+  var biz=bookState.biz, picked=pickedServices();
+  var name=form.name.value.trim(), phone=form.phone.value.trim();
+  var staffId=bookState.staff==="any"
+    ?(bookState.team.length?bookState.team[0].user_id:null)
+    :bookState.staff;
+  var opts={businessId:biz.id,serviceIds:picked.map(function(s){return s.id;}),
+    startsAt:bookState.slot,staffId:staffId,clientId:S.user?S.user.id:null,
+    clientName:name,clientPhone:phone,noAccount:!S.user};
+  function whatsappFallback(reason){
+    var lines=["Olá! Quero agendar em "+biz.name+":","",
+      picked.map(function(s){return "• "+s.name+" ("+fmt(s.price_cents)+")";}).join("\n"),
+      "Dia: "+fmtDateFull(bookState.slot)+" às "+fmtTime(bookState.slot),
+      "Nome: "+name,"WhatsApp: "+phone];
+    var link=waLink(biz.phone,lines.join("\n"));
+    if(link){
+      window.open(link,"_blank","noopener");
+      bookState.done={title:"Pedido enviado pelo WhatsApp",
+        msg:"Abrimos o WhatsApp da barbearia com seu pedido pronto. É só enviar a mensagem para confirmar o horário de "+fmtDate(bookState.slot)+" às "+fmtTime(bookState.slot)+"."};
+    }else{
+      bookState.done={title:"Quase lá",
+        msg:"A barbearia ainda não cadastrou um WhatsApp para receber pedidos sem conta. Crie uma conta gratuita para agendar direto no sistema."};
+    }
+    renderPublicBook();
+  }
+  var pre=S.user
+    ?restInsert("user_roles",{user_id:S.user.id,business_id:biz.id,role:"client"},{onConflict:"user_id,business_id,role",ignoreDuplicates:true}).catch(function(){})
+    :Promise.resolve();
+  return pre.then(function(){ return createAppointmentChecked(opts); })
+    .then(function(res){
+      bookState.done={title:"Agendamento confirmado!",
+        msg:picked.map(function(s){return s.name;}).join(" + ")+" em "+biz.name+", "+fmtDate(bookState.slot)+" às "+fmtTime(bookState.slot)+" · "+fmt(res.total)+"."};
+      renderPublicBook();
+    })
+    .catch(function(e){
+      if(!S.user&&(e.status===401||e.status===403||/banco recusou/i.test(e.message))){
+        whatsappFallback(e.message); return;
+      }
+      throw e;
+    });
+}
+
+/* ---------- loja pública ---------- */
+var storeState={slug:null,biz:null,products:[],cart:{},done:null};
+function viewPublicStore(slug,stale){
+  app(loadingHtml("Abrindo a loja…"));
+  fetchBusinessBySlug(slug).then(function(biz){
+    if(stale&&stale()) return;
+    if(!biz){ app(errHtml("Barbearia não encontrada. Confira o link.","#/")); return; }
+    if(storeState.slug!==slug) storeState={slug:slug,biz:biz,products:[],cart:{},done:null};
+    storeState.biz=biz;
+    return restGet("products",{select:"id,name,description,price_cents,stock_qty,image_url,kind,active",
+      business_id:"eq."+biz.id,active:"eq.true",kind:"eq.resale",order:"name.asc"})
+      .then(function(rows){
+        storeState.products=rows||[];
+        if(!(stale&&stale())) renderPublicStore();
+      });
+  }).catch(function(e){ if(!(stale&&stale())) app(errHtml(e.message,"#/loja/"+slug)); });
+}
+function renderPublicStore(){
+  var biz=storeState.biz;
+  var cartItems=storeState.products.filter(function(p){return (storeState.cart[p.id]||0)>0;});
+  var total=cartItems.reduce(function(a,p){return a+p.price_cents*storeState.cart[p.id];},0);
+  var count=cartItems.reduce(function(a,p){return a+storeState.cart[p.id];},0);
+  var html=publicHeader(biz,"Loja")+'<main class="wrap" style="max-width:820px">';
+  if(storeState.done){
+    html+='<div class="card" style="text-align:center;padding:30px 20px"><div class="gold">'+icon("loja",40)+"</div>"+
+      "<h2 style='margin:10px 0'>"+esc(storeState.done.title)+"</h2><p class='muted'>"+esc(storeState.done.msg)+"</p>"+
+      '<div class="row wrap-flex" style="justify-content:center;margin-top:16px">'+
+      '<a class="btn btn-gold" href="#/b/'+esc(biz.slug)+'">Agendar um horário</a>'+
+      '<button class="btn btn-ghost" data-act="store-again">Continuar comprando</button></div></div>';
+    app(html+"</main>"); return;
+  }
+  html+='<div class="grid grid-desk2">'+
+    (storeState.products.length?storeState.products.map(function(p){
+      var q=storeState.cart[p.id]||0, out=p.stock_qty<=0;
+      return '<div class="card">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" style="width:100%;height:170px;object-fit:cover;border-radius:10px;margin-bottom:11px">':"")+
+        '<div class="spread"><b>'+esc(p.name)+"</b><b class='gold'>"+fmt(p.price_cents)+"</b></div>"+
+        (p.description?'<p class="muted small" style="margin:5px 0">'+esc(p.description)+"</p>":"")+
+        '<div class="spread" style="margin-top:11px"><span class="chip '+(out?"bad":p.stock_qty<=3?"warn":"ok")+'">'+(out?"Esgotado":p.stock_qty+" em estoque")+"</span>"+
+        '<span class="qty"><button data-act="store-qty" data-id="'+p.id+'" data-delta="-1" aria-label="Tirar">−</button><b>'+q+'</b>'+
+        '<button data-act="store-qty" data-id="'+p.id+'" data-delta="1" aria-label="Adicionar" '+(out||q>=p.stock_qty?"disabled style='opacity:.35'":"")+">＋</button></span></div></div>";
+    }).join(""):'<div class="card empty">Nenhum produto à venda no momento.</div>')+"</div>";
+  if(count){
+    html+='<form data-form="store-checkout" class="card" style="margin-top:16px;border-color:var(--gold-dim)"><h3>Seu pedido ('+count+" item(ns))</h3>"+
+      cartItems.map(function(p){
+        return '<div class="listitem"><div style="flex:1">'+storeState.cart[p.id]+"× "+esc(p.name)+'</div><b>'+fmt(p.price_cents*storeState.cart[p.id])+"</b></div>";
+      }).join("")+
+      '<div class="spread" style="font-size:19px;margin:12px 0"><b>Total</b><b class="gold">'+fmt(total)+"</b></div>"+
+      '<div class="grid grid2"><div class="field"><label class="label">Seu nome</label><input class="input" name="name" required value="'+esc(S.profile&&S.profile.full_name||"")+'"></div>'+
+      '<div class="field"><label class="label">WhatsApp</label><input class="input" name="phone" type="tel" required value="'+esc(S.profile&&S.profile.phone||"")+'" placeholder="(44) 99999-9999"></div></div>'+
+      '<div class="field"><label class="label">Observações (opcional)</label><input class="input" name="notes" placeholder="Ex.: retiro no sábado"></div>'+
+      '<button class="btn btn-gold btn-block" type="submit" style="min-height:52px;font-size:16px">Enviar pedido pelo WhatsApp</button>'+
+      '<p class="dim small" style="text-align:center;margin:11px 0 0">O pedido fica registrado como <b>pendente</b> e o pagamento é combinado com a barbearia.'+
+      (S.user?"":" <a href='#/cadastro' data-act='store-signup'>Criar conta</a> para acompanhar seus pedidos.")+"</p></form>";
+  }
+  html+='<p style="text-align:center;margin-top:18px"><a href="#/b/'+esc(biz.slug)+'">Agendar um horário →</a></p>'+
+    '<p class="footer-note">Bancada v'+VERSION+"</p></main>";
+  app(html);
+}
+function checkoutStore(form){
+  var biz=storeState.biz;
+  var name=form.name.value.trim(), phone=form.phone.value.trim(), notes=form.notes.value.trim();
+  var ids=Object.keys(storeState.cart).filter(function(id){return storeState.cart[id]>0;});
+  /* Recalcula a partir do banco; nunca confia no total da tela. */
+  return restGet("products",{select:"*",id:"in.("+ids.join(",")+")",business_id:"eq."+biz.id,active:"eq.true",kind:"eq.resale"})
+    .then(function(fresh){
+      if(!fresh||fresh.length!==ids.length) throw new Error("Um produto saiu de venda. Atualize a loja.");
+      var total=0;
+      fresh.forEach(function(p){
+        var q=storeState.cart[p.id];
+        if(q>p.stock_qty) throw new Error("Estoque insuficiente de "+p.name+" ("+p.stock_qty+" un.).");
+        total+=p.price_cents*q;
+      });
+      function whatsapp(orderCode){
+        var lines=["Olá! Fiz um pedido em "+biz.name+":","",
+          fresh.map(function(p){return "• "+storeState.cart[p.id]+"× "+p.name+" — "+fmt(p.price_cents*storeState.cart[p.id]);}).join("\n"),
+          "","Total: "+fmt(total)];
+        if(orderCode) lines.push("Pedido: "+orderCode);
+        lines.push("Nome: "+name);
+        if(notes) lines.push("Obs.: "+notes);
+        lines.push("","Como posso pagar?");
+        var link=waLink(biz.phone,lines.join("\n"));
+        if(link) window.open(link,"_blank","noopener");
+        storeState.done={title:"Pedido enviado!",
+          msg:link?"Abrimos o WhatsApp da barbearia com o pedido pronto ("+fmt(total)+"). É só enviar para combinar pagamento e retirada."
+                   :"Pedido de "+fmt(total)+" registrado. A barbearia ainda não cadastrou WhatsApp — fale com ela para combinar o pagamento."};
+        storeState.cart={};
+        renderPublicStore();
+      }
+      /* Sem conta: id gerado aqui e insert sem RETURNING (anon não lê a linha). */
+      var saleBody={
+        business_id:biz.id,client_id:S.user?S.user.id:null,
+        services_cents:0,products_cents:total,total_cents:total,
+        payment_method:"pix",status:"pending",
+        customer_name:name,customer_phone:phone,notes:notes||null
+      };
+      if(!S.user) saleBody.id=crypto.randomUUID();
+      return restInsert("sales",saleBody,S.user?undefined:{noReturn:true}).then(function(rows){
+        var sale=S.user?rows[0]:saleBody;
+        return restInsert("sale_items",fresh.map(function(p){
+          var q=storeState.cart[p.id];
+          return {sale_id:sale.id,product_id:p.id,qty:q,unit_price_cents:p.price_cents,total_cents:p.price_cents*q};
+        }),S.user?undefined:{noReturn:true}).then(function(){ whatsapp(sale.id.slice(0,8).toUpperCase()); });
+      }).catch(function(e){
+        if(!S.user&&(e.status===401||e.status===403||/banco recusou/i.test(e.message))){
+          whatsapp(null); return;
+        }
+        throw e;
+      });
+    });
+}
+
+/* ---------- ações ---------- */
+function busyBtn(btn,on){
+  if(!btn) return;
+  btn.disabled=on;
+  if(on){ btn.dataset.label=btn.innerHTML; btn.innerHTML="Aguarde…"; }
+  else if(btn.dataset.label){ btn.innerHTML=btn.dataset.label; }
+}
+function run(promise,btn){
+  busyBtn(btn,true);
+  return Promise.resolve(promise).catch(function(e){ toast(e.message||"Algo deu errado.",true); })
+    .then(function(){ busyBtn(btn,false); });
+}
+var ACTIONS={
+  "nav":function(el){
+    var v=el.dataset.view;
+    if(v==="meus") go("#/meus"); else go("#/app/"+v);
+  },
+  "reload":function(){ route(); },
+  "update-check":function(el){
+    run(checkForUpdate(true).then(function(){
+      if(S.route&&S.route.name==="app"&&S.route.view==="atualizacoes") route();
+    }),el);
+  },
+  "update-download":function(){ downloadUpdate(); },
+  "update-reload":function(){ reloadForUpdate(); },
+  "update-dismiss":function(){ closeUpdateModal(); },
+  "logout":function(el){
+    run(authSignOut().then(function(){
+      S.user=null;S.profile=null;S.roles=[];S.biz=null;S.role=null;
+      toast("Você saiu. Até logo!");
+      go("#/");
+    }),el);
+  },
+  "agenda-today":function(){ agendaState.date=todayStr(); route(); },
+  "agenda-staff":function(el){ agendaState.staff=el.dataset.id; route(); },
+  "toggle-appt-form":function(){ agendaState.showForm=!agendaState.showForm; route(); },
+  "appt-status":function(el){
+    var st=el.dataset.status;
+    run(restPatch("appointments",{id:"eq."+el.dataset.id},{status:st}).then(function(){
+      toast(st==="completed"?"Atendimento finalizado.":st==="in_progress"?"Em atendimento.":"Agendamento confirmado.");
+      route();
+    }),el);
+  },
+  "appt-cancel":function(el){
+    if(el.dataset.confirm!=="1"){ el.dataset.confirm="1"; el.textContent="Confirmar cancelamento?"; return; }
+    run(restPatch("appointments",{id:"eq."+el.dataset.id},{status:"cancelled"}).then(function(){
+      toast("Agendamento cancelado."); route();
+    }),el);
+  },
+  "my-cancel":function(el){
+    if(el.dataset.confirm!=="1"){ el.dataset.confirm="1"; el.textContent="Confirmar cancelamento?"; return; }
+    run(restPatch("appointments",{id:"eq."+el.dataset.id},{status:"cancelled"}).then(function(){
+      toast("Agendamento cancelado."); route();
+    }),el);
+  },
+  "svc-new":function(){ svcState.showForm=true; svcState.editing=null; route(); },
+  "svc-edit":function(el){ svcState.editing=el.dataset.id; svcState.showForm=false; route(); },
+  "svc-cancel":function(){ svcState.showForm=false; svcState.editing=null; route(); },
+  "svc-toggle":function(el){
+    run(restPatch("services",{id:"eq."+el.dataset.id},{active:el.dataset.active==="1"}).then(function(){ route(); }),el);
+  },
+  "svc-delete":function(el){
+    if(el.dataset.confirm!=="1"){ el.dataset.confirm="1"; el.textContent="Excluir mesmo?"; return; }
+    run(restDelete("services",{id:"eq."+el.dataset.id}).then(function(){ toast("Serviço excluído."); route(); }),el);
+  },
+  "prod-new":function(){ prodState.showForm=true; prodState.editing=null; route(); },
+  "prod-edit":function(el){ prodState.editing=el.dataset.id; prodState.showForm=false; route(); },
+  "prod-cancel":function(){ prodState.showForm=false; prodState.editing=null; route(); },
+  "prod-filter":function(el){ prodState.filter=el.dataset.id; route(); },
+  "prod-toggle":function(el){
+    run(restPatch("products",{id:"eq."+el.dataset.id},{active:el.dataset.active==="1"}).then(function(){ route(); }),el);
+  },
+  "prod-delete":function(el){
+    if(el.dataset.confirm!=="1"){ el.dataset.confirm="1"; el.textContent="Excluir mesmo?"; return; }
+    run(restDelete("products",{id:"eq."+el.dataset.id}).then(function(){ toast("Produto excluído."); route(); }),el);
+  },
+  "prod-stock":function(el){
+    var p=(S.cache.products||[]).find(function(x){return x.id===el.dataset.id;});
+    if(!p) return;
+    var next=Math.max(0,p.stock_qty+parseInt(el.dataset.delta,10));
+    run(restPatch("products",{id:"eq."+p.id},{stock_qty:next}).then(function(){ route(); }),el);
+  },
+  "pdv-appt":function(el){ pdvState.apptId=el.dataset.id||null; route(); },
+  "pdv-svc":function(el){
+    pdvState.avulsoServices[el.dataset.id]=!pdvState.avulsoServices[el.dataset.id]; route();
+  },
+  "pdv-pay":function(el){ pdvState.pay=el.dataset.id; route(); },
+  "pdv-qty":function(el){
+    var p=((S.cache.pdv||{}).prods||[]).find(function(x){return x.id===el.dataset.id;});
+    var q=(pdvState.cart[el.dataset.id]||0)+parseInt(el.dataset.delta,10);
+    if(p) q=Math.min(q,p.stock_qty);
+    pdvState.cart[el.dataset.id]=Math.max(0,q);
+    route();
+  },
+  "pdv-finish":function(el){ run(finishSale(),el); },
+  "order-confirm":function(el){
+    run(confirmOrder(el.dataset.id).then(function(){
+      toast("Pagamento confirmado e estoque baixado."); route();
+    }),el);
+  },
+  "order-cancel":function(el){
+    if(el.dataset.confirm!=="1"){ el.dataset.confirm="1"; el.textContent="Cancelar pedido?"; return; }
+    run(restPatch("sales",{id:"eq."+el.dataset.id},{status:"cancelled"}).then(function(){
+      toast("Pedido cancelado."); route();
+    }),el);
+  },
+  "team-promote":function(el){
+    run(restInsert("user_roles",{user_id:el.dataset.id,business_id:S.biz.id,role:el.dataset.role,active:true},
+      {onConflict:"user_id,business_id,role",merge:true})
+      .then(function(){ toast("Cargo atualizado para "+ROLE_LABEL[el.dataset.role]+"."); route(); }),el);
+  },
+  "team-demote":function(el){
+    if(el.dataset.confirm!=="1"){ el.dataset.confirm="1"; el.textContent="Confirmar remoção?"; return; }
+    run(restPatch("user_roles",{user_id:"eq."+el.dataset.id,business_id:"eq."+S.biz.id,role:"eq."+el.dataset.role},{active:false})
+      .then(function(){ toast("Cargo removido."); route(); }),el);
+  },
+  "client-open":function(el){ clientState.selected=el.dataset.id; route(); },
+  "client-back":function(){ clientState.selected=null; route(); },
+  "fin-preset":function(el){ finState.preset=el.dataset.id; route(); },
+  "wait-notify":function(el){
+    var w=((S.cache.waitlist||{}).rows||[]).find(function(x){return x.id===el.dataset.id;});
+    var prof=w&&S.cache.waitlist.profs[w.client_id];
+    if(!w) return;
+    var link=waLink(prof&&prof.phone,
+      "Olá"+(prof&&prof.full_name?" "+prof.full_name:"")+"! Abriu um horário em "+S.biz.name+". Reserve agora: "+publicLink("b",S.biz.slug));
+    if(!link){ toast("Este cliente não tem telefone cadastrado.",true); return; }
+    window.open(link,"_blank","noopener");
+    run(restPatch("waitlist",{id:"eq."+w.id},{notified:true,notified_at:new Date().toISOString()})
+      .then(function(){ route(); }),el);
+  },
+  "wait-delete":function(el){
+    if(el.dataset.confirm!=="1"){ el.dataset.confirm="1"; el.textContent="Remover mesmo?"; return; }
+    run(restDelete("waitlist",{id:"eq."+el.dataset.id}).then(function(){ toast("Removido da lista."); route(); }),el);
+  },
+  "loyalty-delta":function(el){
+    run(restGet("loyalty_cards",{select:"*",id:"eq."+el.dataset.id}).then(function(rows){
+      var c=rows&&rows[0]; if(!c) throw new Error("Cartão não encontrado.");
+      var next=Math.max(0,(c.stamps||0)+parseInt(el.dataset.delta,10));
+      return restPatch("loyalty_cards",{id:"eq."+c.id},{stamps:next});
+    }).then(function(){ route(); }),el);
+  },
+  "loyalty-redeem":function(el){
+    var goal=S.biz.loyalty_goal||10;
+    run(restGet("loyalty_cards",{select:"*",id:"eq."+el.dataset.id}).then(function(rows){
+      var c=rows&&rows[0]; if(!c) throw new Error("Cartão não encontrado.");
+      if((c.stamps||0)<goal) throw new Error("Selos insuficientes para resgatar.");
+      return restPatch("loyalty_cards",{id:"eq."+c.id},{stamps:(c.stamps||0)-goal});
+    }).then(function(){ toast("Prêmio resgatado: "+(S.biz.loyalty_reward||"")+"."); route(); }),el);
+  },
+  "book-svc":function(el){
+    bookState.picked[el.dataset.id]=!bookState.picked[el.dataset.id];
+    bookState.slot=null; renderPublicBook();
+  },
+  "book-staff":function(el){
+    bookState.staff=el.dataset.id; bookState.slot=null; renderPublicBook();
+  },
+  "book-slot":function(el){ bookState.slot=el.dataset.id; renderPublicBook(); },
+  "book-again":function(){ bookState.done=null; bookState.slot=null; bookState.picked={}; renderPublicBook(); },
+  "book-signup":function(){ setPendingRedirect("#/b/"+bookState.slug); },
+  "store-signup":function(){ setPendingRedirect("#/loja/"+storeState.slug); },
+  "store-qty":function(el){
+    var p=storeState.products.find(function(x){return x.id===el.dataset.id;});
+    var q=(storeState.cart[el.dataset.id]||0)+parseInt(el.dataset.delta,10);
+    if(p) q=Math.min(q,p.stock_qty);
+    storeState.cart[el.dataset.id]=Math.max(0,q);
+    renderPublicStore();
+  },
+  "store-again":function(){ storeState.done=null; renderPublicStore(); }
+};
+document.addEventListener("click",function(ev){
+  var el=ev.target.closest("[data-act]");
+  if(!el) return;
+  var fn=ACTIONS[el.dataset.act];
+  if(fn) fn(el,ev);
+});
+document.addEventListener("change",function(ev){
+  var el=ev.target.closest("[data-change]");
+  if(!el) return;
+  var kind=el.dataset.change;
+  if(kind==="agenda-date"){ agendaState.date=el.value||todayStr(); route(); }
+  else if(kind==="prod-search"){ prodState.search=el.value; route(); }
+  else if(kind==="client-search"){ clientState.search=el.value; route(); }
+  else if(kind==="pdv-customer"){ pdvState.customerName=el.value; }
+  else if(kind==="book-date"){
+    bookState.date=el.value||todayStr(); bookState.slot=null;
+    loadBookOccupied().then(renderPublicBook);
+  }
+});
+
+/* ---------- formulários ---------- */
+var FORMS={
+  "login":function(f,btn){
+    return authSignIn(f.email.value.trim(),f.password.value).then(function(){
+      return loadContext();
+    }).then(function(){
+      toast("Bem-vindo de volta.");
+      if(S.pendingRedirect){ var p=S.pendingRedirect; setPendingRedirect(null); go(p); }
+      else go(isStaffOrAdmin()?"#/app/painel":"#/meus");
+    });
+  },
+  "signup":function(f){
+    var name=f.name.value.trim(), phone=f.phone.value.trim();
+    return authSignUp(f.email.value.trim(),f.password.value,name).then(function(res){
+      if(res.needsConfirm){
+        app('<div class="wrap" style="max-width:480px;padding-top:50px"><div class="card" style="text-align:center;padding:30px 22px">'+
+          '<div class="gold">'+icon("fidelidade",38)+'</div><h2 style="margin:10px 0">Confirme seu e-mail</h2>'+
+          '<p class="muted">Enviamos um link de confirmação para <b>'+esc(f.email.value.trim())+'</b>. Toque no link para ativar a conta e voltar para a Bancada.</p>'+
+          '<a class="btn btn-gold" href="#/entrar" style="margin-top:12px">Ir para o login</a></div></div>');
+        return;
+      }
+      return loadContext().then(function(){
+        if(phone&&S.profile){
+          return restPatch("profiles",{id:"eq."+S.user.id},{phone:phone,full_name:name}).catch(function(){});
+        }
+      }).then(function(){
+        toast("Conta criada! Bem-vindo à Bancada.");
+        if(S.pendingRedirect){ var p=S.pendingRedirect; setPendingRedirect(null); go(p); }
+        else go("#/criar");
+      });
+    });
+  },
+  "recover":function(f){
+    return authRecover(f.email.value.trim()).then(function(){
+      app('<div class="wrap" style="max-width:480px;padding-top:50px"><div class="card" style="text-align:center;padding:30px 22px">'+
+        '<div class="gold">'+icon("horarios",38)+'</div><h2 style="margin:10px 0">Link enviado</h2>'+
+        '<p class="muted">Se existir uma conta com <b>'+esc(f.email.value.trim())+'</b>, você recebe um e-mail com o link para criar uma nova senha. Confira também o spam.</p>'+
+        '<a class="btn btn-gold" href="#/entrar" style="margin-top:12px">Voltar ao login</a></div></div>');
+    });
+  },
+  "new-password":function(f){
+    if(f.password.value!==f.password2.value) return Promise.reject(new Error("As senhas não conferem."));
+    if(f.password.value.length<6) return Promise.reject(new Error("A senha precisa ter pelo menos 6 caracteres."));
+    return authUpdatePassword(f.password.value).then(function(){
+      S.recovery=false;
+      return loadContext();
+    }).then(function(){
+      toast("Senha atualizada. Você já está dentro.");
+      go(isStaffOrAdmin()?"#/app/painel":"#/meus");
+    });
+  },
+  "onboarding":function(f){
+    var name=f.name.value.trim();
+    var slug=slugify(name)+"-"+Math.random().toString(36).slice(2,6);
+    return restInsert("businesses",{
+      name:name,slug:slug,phone:f.phone.value.trim(),address:f.address.value.trim(),
+      description:f.description.value.trim()||null,created_by:S.user.id
+    }).then(function(rows){
+      var biz=rows[0];
+      return restInsert("user_roles",{user_id:S.user.id,business_id:biz.id,role:"admin"}).then(function(){
+        return restInsert("services",[
+          {business_id:biz.id,name:"Corte Clássico",duration_min:40,price_cents:6000},
+          {business_id:biz.id,name:"Barba Completa",duration_min:30,price_cents:4500}
+        ]).catch(function(){});
+      }).then(function(){
+        try{ localStorage.setItem("bancada_biz",biz.id); }catch(e){}
+        return loadContext();
+      }).then(function(){
+        toast("Estabelecimento criado. Bom trabalho!");
+        go("#/app/painel");
+      });
+    });
+  },
+  "new-appt":function(f){
+    var svcIds=[].slice.call(f.querySelectorAll('input[name="service"]:checked')).map(function(i){return i.value;});
+    if(!svcIds.length) return Promise.reject(new Error("Escolha ao menos um serviço."));
+    var startsAt=new Date(f.date.value+"T"+f.time.value+":00");
+    if(isNaN(startsAt)) return Promise.reject(new Error("Data ou hora inválida."));
+    return createAppointmentChecked({
+      businessId:S.biz.id,serviceIds:svcIds,startsAt:startsAt.toISOString(),
+      staffId:f.staff_id.value||null,clientId:null,
+      clientName:f.client_name.value.trim(),clientPhone:f.client_phone.value.trim(),
+      notes:f.notes.value.trim()
+    }).then(function(){
+      agendaState.showForm=false; agendaState.date=f.date.value;
+      toast("Agendamento criado.");
+      route();
+    });
+  },
+  "service":function(f){
+    var body={name:f.name.value.trim(),price_cents:parseMoney(f.price.value),
+      duration_min:parseInt(f.duration.value,10)||30,description:f.description.value.trim()||null};
+    var p=f.id.value
+      ?restPatch("services",{id:"eq."+f.id.value},body)
+      :restInsert("services",Object.assign({business_id:S.biz.id},body));
+    return p.then(function(){
+      svcState.showForm=false; svcState.editing=null;
+      toast("Serviço salvo."); route();
+    });
+  },
+  "product":function(f){
+    var body={name:f.name.value.trim(),price_cents:parseMoney(f.price.value),kind:f.kind.value,
+      stock_qty:parseInt(f.stock.value,10)||0,low_stock_threshold:parseInt(f.threshold.value,10)||0,
+      description:f.description.value.trim()||null,image_url:f.image_url.value.trim()||null};
+    var p=f.id.value
+      ?restPatch("products",{id:"eq."+f.id.value},body)
+      :restInsert("products",Object.assign({business_id:S.biz.id},body));
+    return p.then(function(){
+      prodState.showForm=false; prodState.editing=null;
+      toast("Produto salvo."); route();
+    });
+  },
+  "commission":function(f){
+    return restPatch("user_roles",{id:"eq."+f.role_id.value},{
+      service_commission_pct:parseFloat(f.svc.value)||0,
+      product_commission_pct:parseFloat(f.prod.value)||0
+    }).then(function(){ toast("Comissões salvas."); route(); });
+  },
+  "commission-period":function(f){
+    teamState.from=f.from.value||teamState.from;
+    teamState.to=f.to.value||teamState.to;
+    route(); return Promise.resolve();
+  },
+  "business":function(f){
+    return restPatch("businesses",{id:"eq."+S.biz.id},{
+      name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),
+      description:f.description.value.trim()||null,
+      loyalty_goal:parseInt(f.loyalty_goal.value,10)||10,
+      loyalty_reward:f.loyalty_reward.value.trim(),
+      cancellation_hours:parseInt(f.cancellation_hours.value,10)||0
+    }).then(function(rows){
+      if(rows&&rows[0]) Object.assign(S.biz,rows[0]);
+      toast("Dados salvos."); route();
+    });
+  },
+  "hours":function(f){
+    var cfg={slotMin:parseInt(f.slotMin.value,10)||30,days:{},closedDates:[]};
+    for(var d=0;d<7;d++){
+      cfg.days[d]={
+        open:!!f["open_"+d].checked,
+        from:f["from_"+d].value||"09:00",to:f["to_"+d].value||"19:00",
+        pauseFrom:f["pauseFrom_"+d].value||"",pauseTo:f["pauseTo_"+d].value||""
+      };
+    }
+    cfg.closedDates=f.closedDates.value.split(/\s+/).map(function(s){return s.trim();})
+      .filter(function(s){return /^\d{4}-\d{2}-\d{2}$/.test(s);});
+    saveHours(S.biz.id,cfg);
+    toast("Horários salvos neste aparelho.");
+    route(); return Promise.resolve();
+  },
+  "profile":function(f){
+    return restPatch("profiles",{id:"eq."+S.user.id},{
+      full_name:f.full_name.value.trim(),phone:f.phone.value.trim()||null
+    }).then(function(rows){
+      if(rows&&rows[0]) S.profile=rows[0];
+      toast("Dados salvos."); route();
+    });
+  },
+  "book-confirm":function(f){ return confirmPublicBooking(f); },
+  "waitlist-join":function(f){
+    var biz=bookState.biz, picked=pickedServices();
+    var notes=picked.map(function(s){return s.name;}).join(" + ")||null;
+    if(!S.user){
+      var name=f.name.value.trim(), phone=f.phone.value.trim();
+      var link=waLink(biz.phone,"Olá! Sou "+name+" ("+phone+"). Quero entrar na lista de espera de "+biz.name+
+        " para "+fmtDate(bookState.date)+(notes?" ("+notes+")":"")+".");
+      if(link) window.open(link,"_blank","noopener");
+      bookState.done={title:"Pedido enviado",
+        msg:link?"Abrimos o WhatsApp da barbearia com seu pedido de lista de espera. É só enviar."
+                 :"A barbearia ainda não cadastrou WhatsApp. Crie uma conta para entrar na lista pelo sistema."};
+      renderPublicBook();
+      return Promise.resolve();
+    }
+    return restInsert("user_roles",{user_id:S.user.id,business_id:biz.id,role:"client"},
+      {onConflict:"user_id,business_id,role",ignoreDuplicates:true}).catch(function(){})
+      .then(function(){
+        return restInsert("waitlist",{business_id:biz.id,client_id:S.user.id,
+          staff_id:bookState.staff==="any"?null:bookState.staff,
+          desired_date:bookState.date,notes:notes});
+      }).then(function(){
+        bookState.done={title:"Você entrou na lista de espera!",
+          msg:"Assim que abrir um horário em "+fmtDate(bookState.date)+", a barbearia te avisa pelo WhatsApp."};
+        renderPublicBook();
+      });
+  },
+  "store-checkout":function(f){ return checkoutStore(f); }
+};
+document.addEventListener("submit",function(ev){
+  var f=ev.target.closest("[data-form]");
+  if(!f) return;
+  ev.preventDefault();
+  var fn=FORMS[f.dataset.form];
+  if(!fn) return;
+  var btn=f.querySelector('button[type="submit"]');
+  run(fn(f,btn),btn);
+});
+
+/* ---------- início (sem spinner infinito) ---------- */
+window.addEventListener("hashchange",route);
+(function boot(){
+  /* Atualização: verifica ao abrir, menos nas páginas públicas de
+     agendamento/loja e nos retornos de e-mail. */
+  var r0=parseRoute();
+  if(["public-book","public-store","authcallback","nova-senha"].indexOf(r0.name)<0){
+    setTimeout(function(){ checkForUpdate(false); },1200);
+  }
+  var r=parseRoute();
+  if(r.name==="authcallback"){ route(); return; }
+  if(!session||!session.access_token){ route(); return; }
+  app(loadingHtml("Entrando…"));
+  var settled=false;
+  var fallback=setTimeout(function(){
+    if(settled) return; settled=true;
+    /* Se o servidor não responder, mostra a tela em vez de girar para sempre. */
+    if(r.name==="public-book"||r.name==="public-store"){ route(); return; }
+    S.user=null;
+    viewAuth("login");
+    toast("A conexão demorou. Tente entrar novamente.",true);
+  },9000);
+  ensureFreshSession().then(function(s){
+    if(!s||!s.user) throw new Error("sem sessão");
+    return loadContext();
+  }).then(function(){
+    if(settled) return; settled=true; clearTimeout(fallback);
+    route();
+  }).catch(function(){
+    if(settled) return; settled=true; clearTimeout(fallback);
+    saveSession(null); S.user=null;
+    route();
+  });
+})();
+</script>
+</body>
+</html>

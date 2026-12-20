@@ -1,0 +1,6 @@
+{
+  "version": "1.0",
+  "versionCode": 1,
+  "apkUrl": "https://toniiportuga-commits.github.io/bancada/bancada.apk",
+  "notes": "Primeira versão do app Android da Bancada, com atualização dentro do app: quando sair versão nova, ele avisa ao abrir e baixa por aqui."
+}
