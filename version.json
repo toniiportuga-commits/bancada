@@ -1,6 +1,6 @@
 {
- "version": "1.6",
- "versionCode": 7,
- "apkUrl": "https://toniiportuga-commits.github.io/bancada/v1.6-naregua.apk",
- "notes": "Correção dos links públicos de agendamento e loja: agora saem com o endereço certo do site e abrem fora do aparelho, para compartilhar no WhatsApp e Instagram."
+ "version": "1.7",
+ "versionCode": 8,
+ "apkUrl": "https://toniiportuga-commits.github.io/bancada/v1.7-naregua.apk",
+ "notes": "Vendas editáveis no Financeiro: editar, cancelar e excluir devolvendo estoque. Sistema todo otimizado para celular: nome do serviço/produto em linha própria e valor embaixo, sem sobreposição."
 }
