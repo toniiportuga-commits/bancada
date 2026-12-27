@@ -1,6 +1,6 @@
 {
- "version": "1.5",
- "versionCode": 6,
- "apkUrl": "https://toniiportuga-commits.github.io/bancada/v1.5-naregua.apk",
- "notes": "Foto do aparelho nos produtos e na logo, loja no celular com preço sem ficar sobre o nome, e tela Receber pagamentos: Pix direto na chave da barbearia e cartão pelo link da maquininha/banco dela."
+ "version": "1.6",
+ "versionCode": 7,
+ "apkUrl": "https://toniiportuga-commits.github.io/bancada/v1.6-naregua.apk",
+ "notes": "Correção dos links públicos de agendamento e loja: agora saem com o endereço certo do site e abrem fora do aparelho, para compartilhar no WhatsApp e Instagram."
 }
