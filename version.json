@@ -1,6 +1,6 @@
 {
- "version": "1.7",
- "versionCode": 8,
- "apkUrl": "https://toniiportuga-commits.github.io/bancada/v1.7-naregua.apk",
- "notes": "Vendas editáveis no Financeiro: editar, cancelar e excluir devolvendo estoque. Sistema todo otimizado para celular: nome do serviço/produto em linha própria e valor embaixo, sem sobreposição."
+ "version": "1.8",
+ "versionCode": 9,
+ "apkUrl": "https://toniiportuga-commits.github.io/bancada/v1.8-naregua.apk",
+ "notes": "Fidelidade com regras configuráveis pela barbearia (ex.: a cada 10 cortes, um grátis) guardadas no banco: mudar a regra vale na hora, sem atualizar o app. Agenda nova, limpa no celular: dia com setas, hoje/amanhã, horários livres e atendimentos por manhã/tarde/noite com status colorido."
 }
