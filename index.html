@@ -321,8 +321,8 @@ form .row .btn{flex:1 1 130px}
    status inicial de pedido/agendamento é pending/scheduled, nunca "pago" vindo da tela. */
 var SB_URL = "https://shywkxopwmwuhjlotgdp.supabase.co";
 var SB_KEY = "sb_publishable_XL7WXlYbGeymbKL59tVs8Q_MQXcj9rB";
-var VERSION = "1.8";
-var VERSION_CODE = 9;
+var VERSION = "1.9";
+var VERSION_CODE = 10;
 var UPDATE_CHECK_URL = "https://toniiportuga-commits.github.io/bancada/version.json";
 /* Base pública fixa dos links compartilháveis (agendamento/loja).
    Nunca usar location.origin: no Android o WebView roda em
@@ -769,7 +769,7 @@ function checkForUpdate(manual){
 }
 function closeUpdateModal(){
   var el=document.getElementById("update-overlay");
-  if(el) el.remove();
+  if(el){ el.remove(); backSync(); }
 }
 function showUpdateModal(info){
   closeUpdateModal();
@@ -787,6 +787,7 @@ function showUpdateModal(info){
     notes+action+
     '<button class="btn btn-ghost btn-block" data-act="update-dismiss">Agora não</button></div>';
   document.body.appendChild(div);
+  backSync();
 }
 function downloadUpdate(){
   var url=S.updateInfo&&S.updateInfo.apkUrl;
@@ -878,9 +879,176 @@ function parseRoute(){
   if(parts[0]==="app") return {name:"app",view:parts[1]||"painel",arg:parts[2]?decodeURIComponent(parts[2]):null};
   return {name:parts[0],arg:parts[1]?decodeURIComponent(parts[1]):null};
 }
+/*BACKFIX-START*/
+/* ---------- botão voltar (v1.9) ----------
+   Causa do "voltar sai do app": as sub-telas (detalhe do cliente,
+   formulários de serviço/produto/agendamento, editar venda, pagamento
+   do plano, carrinho/conclusão da loja e conclusão do agendamento
+   público, aviso de atualização) eram só estado interno, sem entrada
+   no histórico; e os redirecionamentos (início -> painel, login ->
+   painel) empilhavam a tela de origem, então voltar caía nela e ela
+   redirecionava de novo (loop) ou saía do app.
+   Correção: pilha interna própria. Cada troca de rota (hash) e cada
+   sub-tela aberta vira uma entrada; redirecionamento substitui a
+   entrada atual; entrar/sair reseta a pilha. O Android chama
+   window.__appBack(): 1 = voltou um passo interno, 0 = já está na
+   tela inicial (aí pode sair). Na web, o voltar do navegador segue
+   o histórico (popstate sincroniza a pilha). */
+var backEntries=[], backIdx=-1;
+function backHash(){
+  var h=location.hash||"#/";
+  if(h.indexOf("access_token=")>=0||h.indexOf("error_description=")>=0) return "#/";
+  return h;
+}
+function backSubKey(hash){
+  var keys=[];
+  try{ if(document.getElementById("update-overlay")) keys.push("update"); }catch(e){}
+  var m=hash.match(/^#\/app\/([a-z]+)/);
+  if(m){
+    var v=m[1];
+    if(v==="agenda"&&typeof agendaState!=="undefined"&&agendaState.showForm) keys.push("agenda-form");
+    if(v==="servicos"&&typeof svcState!=="undefined"&&(svcState.showForm||svcState.editing)) keys.push("svc-form");
+    if(v==="estoque"&&typeof prodState!=="undefined"&&(prodState.showForm||prodState.editing)) keys.push("prod-form");
+    if(v==="clientes"&&typeof clientState!=="undefined"&&clientState.selected) keys.push("client-detail");
+    if((v==="pdv"||v==="relatorios"||v==="financeiro")&&typeof saleState!=="undefined"&&saleState.editing) keys.push("sale-edit");
+    if(v==="planos"&&typeof checkoutState!=="undefined"&&checkoutState.payment) keys.push("plan-payment");
+  }
+  var mb=hash.match(/^#\/b\/(.+)$/);
+  if(mb&&typeof bookState!=="undefined"&&bookState.slug===decodeURIComponent(mb[1])&&bookState.done) keys.push("book-done");
+  var ml=hash.match(/^#\/loja\/(.+)$/);
+  if(ml&&typeof storeState!=="undefined"&&storeState.slug===decodeURIComponent(ml[1])){
+    if(storeState.done) keys.push("store-done");
+    else if(Object.keys(storeState.cart||{}).some(function(id){return storeState.cart[id]>0;})) keys.push("store-cart");
+  }
+  return keys.join("+");
+}
+function backSnapshot(){
+  return {
+    agendaForm:(typeof agendaState!=="undefined")?!!agendaState.showForm:false,
+    svcForm:(typeof svcState!=="undefined")?!!svcState.showForm:false,
+    svcEditing:(typeof svcState!=="undefined")?svcState.editing:null,
+    prodForm:(typeof prodState!=="undefined")?!!prodState.showForm:false,
+    prodEditing:(typeof prodState!=="undefined")?prodState.editing:null,
+    clientSelected:(typeof clientState!=="undefined")?clientState.selected:null,
+    saleEditing:(typeof saleState!=="undefined")?saleState.editing:null,
+    planPayment:(typeof checkoutState!=="undefined")?checkoutState.payment:null,
+    bookDone:(typeof bookState!=="undefined")?bookState.done:null,
+    storeDone:(typeof storeState!=="undefined")?storeState.done:null,
+    storeCart:(typeof storeState!=="undefined")?Object.assign({},storeState.cart):{}
+  };
+}
+function backRestore(snap,keepPublic){
+  var s=snap||{};
+  if(typeof agendaState!=="undefined") agendaState.showForm=!!s.agendaForm;
+  if(typeof svcState!=="undefined"){ svcState.showForm=!!s.svcForm; svcState.editing=s.svcEditing||null; }
+  if(typeof prodState!=="undefined"){ prodState.showForm=!!s.prodForm; prodState.editing=s.prodEditing||null; }
+  if(typeof clientState!=="undefined") clientState.selected=s.clientSelected||null;
+  if(typeof saleState!=="undefined") saleState.editing=s.saleEditing||null;
+  if(typeof checkoutState!=="undefined") checkoutState.payment=s.planPayment||null;
+  if(!keepPublic){
+    if(typeof bookState!=="undefined") bookState.done=s.bookDone||null;
+    if(typeof storeState!=="undefined"){ storeState.done=s.storeDone||null; storeState.cart=Object.assign({},s.storeCart||{}); }
+  }
+}
+function backTag(hash){
+  try{ history.replaceState({nrDepth:backIdx+1},"",location.pathname+location.search+hash); }catch(e){}
+}
+function backPush(hash,key,pushBrowser){
+  backEntries=backEntries.slice(0,backIdx+1);
+  backEntries.push({hash:hash,key:key,snap:key?backSnapshot():null});
+  backIdx=backEntries.length-1;
+  if(pushBrowser){
+    try{ history.pushState({nrDepth:backIdx+1},"",location.pathname+location.search+hash); }
+    catch(e){ backTag(hash); }
+  }else backTag(hash);
+}
+function backSync(){
+  var hash=backHash(), key=backSubKey(hash);
+  if(backIdx<0){ backEntries=[{hash:hash,key:key,snap:key?backSnapshot():null}]; backIdx=0; backTag(hash); return; }
+  var cur=backEntries[backIdx];
+  if(hash!==cur.hash){ backPush(hash,key,false); return; }
+  if(key===cur.key){ if(key) cur.snap=backSnapshot(); return; }
+  if(key&&!cur.key){ backPush(hash,key,true); return; }
+  if(!key&&cur.key){
+    /* Sub-tela fechada pela própria tela (cancelar/salvar/voltar dela):
+       desempilha, para o próximo voltar não reabrir nem gastar um toque. */
+    if(backIdx>0&&backEntries[backIdx-1].hash===hash){ backIdx--; backTag(hash); }
+    else { cur.key=""; cur.snap=null; backTag(hash); }
+    return;
+  }
+  /* Troca de sub-tela na mesma rota (ex.: carrinho -> pedido enviado):
+     substitui a entrada, voltar vai para a tela base da rota. */
+  cur.key=key; cur.snap=backSnapshot(); backTag(hash);
+}
 function go(hash){ if(location.hash===hash) route(); else location.hash=hash; }
+function goReplace(hash){
+  /* Redirecionamento: substitui a entrada atual em vez de empilhar a
+     tela de origem (sem loop de voltar e sem voltar para o login). */
+  backRestore(null,true);
+  if(backIdx<0){ backEntries=[{hash:hash,key:"",snap:null}]; backIdx=0; }
+  else { backEntries=backEntries.slice(0,backIdx+1); backEntries[backIdx]={hash:hash,key:"",snap:null}; }
+  backTag(hash);
+  route();
+}
+function backReset(hash,keepPublic){
+  /* Entrar/sair/criar conta: pilha nova, voltar não retorna às telas
+     de acesso nem às telas da sessão anterior. */
+  backRestore(null,keepPublic);
+  backEntries=[{hash:hash,key:"",snap:null}]; backIdx=0;
+  backTag(hash);
+  route();
+}
+function backParentHash(hash){
+  if(hash==="#/"||hash==="#") return null;
+  if(/^#\/(b|loja)\//.test(hash)) return null;
+  var masterOnly=(typeof S!=="undefined")&&S.master&&!isStaffOrAdmin();
+  if(hash==="#/app/painel") return null;
+  if(hash==="#/app/master") return masterOnly?null:(isStaffOrAdmin()?"#/app/painel":"#/meus");
+  if(hash==="#/meus") return isStaffOrAdmin()?"#/app/painel":null;
+  if(/^#\/app\//.test(hash)) return masterOnly?"#/app/master":"#/app/painel";
+  if(hash==="#/criar") return (typeof S!=="undefined"&&S.user)?"#/meus":"#/";
+  return "#/";
+}
+window.__appBack=function(){
+  try{
+    var banner=document.getElementById("update-notify-banner");
+    if(banner){ banner.remove(); return 1; }
+    if(document.getElementById("update-overlay")){ closeUpdateModal(); return 1; }
+  }catch(e){}
+  if(backIdx<0) backSync();
+  var cur=backEntries[backIdx];
+  if(backIdx>0){
+    backIdx--;
+    var target=backEntries[backIdx];
+    backRestore(target.snap);
+    backTag(target.hash);
+    route();
+    return 1;
+  }
+  if(cur&&cur.key){
+    cur.key=""; cur.snap=null; backRestore(null); backTag(cur.hash); route(); return 1;
+  }
+  var parent=cur?backParentHash(cur.hash):null;
+  if(!parent) return 0;
+  /* Entrou direto numa tela interna (link/restauração): voltar vai
+     para a tela inicial dela em vez de sair do app. */
+  backRestore(null);
+  backEntries[0]={hash:parent,key:"",snap:null};
+  backTag(parent);
+  route();
+  return 1;
+};
+window.addEventListener("popstate",function(ev){
+  var depth=ev&&ev.state&&ev.state.nrDepth;
+  if(!depth||!backEntries[depth-1]) return;
+  backIdx=depth-1;
+  backRestore(backEntries[backIdx].snap);
+  route();
+});
+/*BACKFIX-END*/
 var routeSeq=0;
 function route(){
+  backSync();
   var r=parseRoute(); S.route=r;
   var seq=++routeSeq;
   var stale=function(){ return seq!==routeSeq; };
@@ -897,18 +1065,18 @@ function route(){
     return viewAuth("login");
   }
   if(r.name==="home"){
-    if(S.pendingRedirect){ var p=S.pendingRedirect; setPendingRedirect(null); return go(p); }
-    return go(isStaffOrAdmin()?"#/app/painel":"#/meus");
+    if(S.pendingRedirect){ var p=S.pendingRedirect; setPendingRedirect(null); return goReplace(p); }
+    return goReplace(isStaffOrAdmin()?"#/app/painel":"#/meus");
   }
-  if(r.name==="master") return go(S.master?"#/app/master":(isStaffOrAdmin()?"#/app/painel":"#/meus"));
+  if(r.name==="master") return goReplace(S.master?"#/app/master":(isStaffOrAdmin()?"#/app/painel":"#/meus"));
   if(r.name==="criar") return viewOnboarding();
   if(r.name==="meus") return viewClientPortal(stale);
   if(r.name==="app"){
     var masterOnly=S.master&&!isStaffOrAdmin();
-    if(masterOnly&&["master","atualizacoes","mais"].indexOf(r.view)<0) return go("#/app/master");
-    if(!isStaffOrAdmin()&&!masterOnly) return go("#/meus");
-    if(r.view==="master"&&!S.master) return go(isStaffOrAdmin()?"#/app/painel":"#/meus");
-    if(subBlocked()&&r.view!=="planos") return go("#/app/planos");
+    if(masterOnly&&["master","atualizacoes","mais"].indexOf(r.view)<0) return goReplace("#/app/master");
+    if(!isStaffOrAdmin()&&!masterOnly) return goReplace("#/meus");
+    if(r.view==="master"&&!S.master) return goReplace(isStaffOrAdmin()?"#/app/painel":"#/meus");
+    if(subBlocked()&&r.view!=="planos") return goReplace("#/app/planos");
     return viewApp(r.view,r.arg,stale);
   }
   return viewLanding();
@@ -933,7 +1101,7 @@ function handleAuthCallback(raw){
       app(loadingHtml("Validando o link de recuperação…"));
       return api("/auth/v1/user").then(function(u){
         session.user=u; saveSession(session); S.user=u;
-        go("#/nova-senha");
+        backReset("#/nova-senha");
       }).catch(function(e){
         saveSession(null);
         app(errHtml("O link de recuperação expirou ou já foi usado. Peça um novo.","#/recuperar"));
@@ -945,10 +1113,10 @@ function handleAuthCallback(raw){
       return loadContext();
     }).then(function(){
       toast("Conta confirmada. Bem-vindo ao NaRégua.");
-      go(isStaffOrAdmin()?"#/app/painel":"#/meus");
-    }).catch(function(){ saveSession(null); go("#/entrar"); });
+      backReset(isStaffOrAdmin()?"#/app/painel":"#/meus");
+    }).catch(function(){ saveSession(null); backReset("#/entrar"); });
   }
-  go("#/");
+  backReset("#/");
 }
 
 /* ---------- telas públicas / autenticação ---------- */
@@ -1007,7 +1175,7 @@ function viewAuth(mode){
     '<p class="footer-note">NaRégua v'+VERSION+"</p></div>");
 }
 function viewNewPassword(){
-  if(!session){ go("#/recuperar"); return; }
+  if(!session){ goReplace("#/recuperar"); return; }
   app('<div class="wrap" style="max-width:480px;padding-top:40px">'+
     '<p style="text-align:center"><a href="#/" class="brand">NaRégua</a></p>'+
     '<div class="card" style="padding:24px"><h1 style="font-size:27px">Nova senha</h1>'+
@@ -2605,6 +2773,7 @@ function pickedServices(){
   return bookState.services.filter(function(s){return bookState.picked[s.id];});
 }
 function renderPublicBook(){
+  backSync();
   var biz=bookState.biz, picked=pickedServices();
   var duration=picked.reduce(function(a,s){return a+(s.duration_min||30);},0);
   var total=picked.reduce(function(a,s){return a+(s.price_cents||0);},0);
@@ -2734,6 +2903,7 @@ function viewPublicStore(slug,stale){
   }).catch(function(e){ if(!(stale&&stale())) app(errHtml(e.message,"#/loja/"+slug)); });
 }
 function renderPublicStore(){
+  backSync();
   var biz=storeState.biz;
   var cartItems=storeState.products.filter(function(p){return (storeState.cart[p.id]||0)>0;});
   var total=cartItems.reduce(function(a,p){return a+p.price_cents*storeState.cart[p.id];},0);
@@ -3169,7 +3339,7 @@ var ACTIONS={
     run(authSignOut().then(function(){
       S.user=null;S.profile=null;S.roles=[];S.biz=null;S.role=null;S.master=false;S.sub=null;S.settings=null;
       toast("Você saiu. Até logo!");
-      go("#/");
+      backReset("#/");
     }),el);
   },
   "plan-choose":function(el){ checkoutState.plan=el.dataset.id; checkoutState.payment=null; route(); },
@@ -3449,8 +3619,8 @@ var FORMS={
       return loadContext();
     }).then(function(){
       toast("Bem-vindo de volta.");
-      if(S.pendingRedirect){ var p=S.pendingRedirect; setPendingRedirect(null); go(p); }
-      else go(isStaffOrAdmin()?"#/app/painel":"#/meus");
+      if(S.pendingRedirect){ var p=S.pendingRedirect; setPendingRedirect(null); backReset(p,true); }
+      else backReset(isStaffOrAdmin()?"#/app/painel":"#/meus");
     });
   },
   "signup":function(f){
@@ -3469,8 +3639,8 @@ var FORMS={
         }
       }).then(function(){
         toast("Conta criada! Bem-vindo ao NaRégua.");
-        if(S.pendingRedirect){ var p=S.pendingRedirect; setPendingRedirect(null); go(p); }
-        else go("#/criar");
+        if(S.pendingRedirect){ var p=S.pendingRedirect; setPendingRedirect(null); backReset(p,true); }
+        else backReset("#/criar");
       });
     });
   },
@@ -3490,7 +3660,7 @@ var FORMS={
       return loadContext();
     }).then(function(){
       toast("Senha atualizada. Você já está dentro.");
-      go(isStaffOrAdmin()?"#/app/painel":"#/meus");
+      backReset(isStaffOrAdmin()?"#/app/painel":"#/meus");
     });
   },
   "onboarding":function(f){
@@ -3515,7 +3685,7 @@ var FORMS={
         return loadContext();
       }).then(function(){
         toast("Estabelecimento criado. Bom trabalho!");
-        go("#/app/painel");
+        backReset("#/app/painel");
       });
     });
   },
@@ -3783,9 +3953,9 @@ window.addEventListener("hashchange",route);
 </script>
 
 <script>
-/* UPDATE_NOTIFY_V1 naregua v1.8 */
+/* UPDATE_NOTIFY_V1 naregua v1.9 */
 (function(){
- var APP="NaRégua", CUR="1.8", CODE=9, URL="https://toniiportuga-commits.github.io/bancada/version.json";
+ var APP="NaRégua", CUR="1.9", CODE=10, URL="https://toniiportuga-commits.github.io/bancada/version.json";
  var shownFor="", checking=false;
  function newer(info){ if(!info) return false; var c=parseInt(info.versionCode,10);
    if(!isNaN(c)&&c>0) return c>CODE;

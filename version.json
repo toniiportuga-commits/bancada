@@ -1,6 +1,6 @@
 {
- "version": "1.8",
- "versionCode": 9,
- "apkUrl": "https://toniiportuga-commits.github.io/bancada/v1.8-naregua.apk",
- "notes": "Fidelidade com regras configuráveis pela barbearia (ex.: a cada 10 cortes, um grátis) guardadas no banco: mudar a regra vale na hora, sem atualizar o app. Agenda nova, limpa no celular: dia com setas, hoje/amanhã, horários livres e atendimentos por manhã/tarde/noite com status colorido."
+ "version": "1.9",
+ "versionCode": 10,
+ "apkUrl": "https://toniiportuga-commits.github.io/bancada/v1.9-naregua.apk",
+ "notes": "Botão voltar corrigido: voltar agora retorna para a página anterior dentro do app (telas, detalhe do cliente, formulários, editar venda, carrinho da loja e avisos), e só sai do app na tela inicial."
 }
